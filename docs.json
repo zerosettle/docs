@@ -2,6 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
   "name": "ZeroSettle Docs",
+  "description": "Integrate the ZeroSettle iMessage API to send and receive messages on a dedicated number, verify signed webhooks, connect an AI agent, or use FaceTime Audio.",
   "appearance": {
     "default": "system"
   },
