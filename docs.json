@@ -156,6 +156,11 @@
   },
   "redirects": [
     {
+      "source": "/.well-known/agent-card.json",
+      "destination": "/discovery/agent-card.json",
+      "permanent": false
+    },
+    {
       "source": "/imessage/overview",
       "destination": "/index"
     },
