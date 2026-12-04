@@ -1,14 +1,15 @@
 ---
 title: "Group chats"
+tag: "POST"
 ---
 
 Every number can start an iMessage group with up to
-31 people, send into it, read it, and rename it, add or remove members, or
+31 other people (32 participants including your number), send into it, read it, and rename it, add or remove members, or
 leave it. Groups the number is added to by someone else work the same way.
 Everything else in this reference still applies; this page covers what is
 different in a group.
 
-## Availability
+## Availability {#availability}
 
 Group chats are **on for every number**, current and new; there is nothing
 to request or switch on. A number with them on shows `"group_chats": true`
@@ -26,7 +27,7 @@ key at all, and nothing it returns changes. On a number without them:
 A line that requires an update to support group chats answers
 `409 client_update_required` without sending. Try again after the update.
 
-## The chat id
+## The chat id {#the-chat-id}
 
 A group is named by its `chat_id`, a string such as
 `iMessage;+;chat123456789` (at most 128 characters). Store it as it is; it
@@ -40,9 +41,9 @@ Wherever a 1:1 conversation is keyed by `handle`, a group is keyed by its
 name a `chat_id` act on that line, so `line` / `line_id` are not needed
 (`404 unknown_chat` when none of your lines has that group).
 
-## Start a group
+## Start a group {#start-a-group}
 
-```http
+```
 POST /api/imessage/groups
 Content-Type: application/json
 {"to": ["+18055559876", "+13105550000", "jane@example.com"], "text": "Welcome to the launch group!", "name": "Launch crew"}
@@ -58,17 +59,20 @@ Content-Type: application/json
   [more than one number](/imessage/your-imessage-number#choosing-the-line)): the
   number that creates the group. It must have group chats on.
 
-Every member is checked as if you were texting them 1:1, and nothing is
+Every member is checked before the group is created, and nothing is
 sent if any check fails:
 
 - **STOP:** a member who texted STOP to any of your numbers →
   `403 recipient_opted_out` (`error.handle` says who).
-- **New contacts.** Use Growth to start a group with people who haven't
-  messaged your number. Each new member **counts as one new contact** under the
-  line's daily allowance. The API returns `429 new_contact_limit` if the group
-  would exceed that allowance.
+- **Daily new contacts:** each member the line has never exchanged a message
+  with (1:1 or in another of its groups) **counts as one new contact** toward
+  the line's day → `429 new_contact_limit` when they don't all fit. The
+  rolling 15-minute new-contact cap does not block group creation.
 - **On iMessage:** each new member must be on iMessage → `422
   not_on_imessage` (`error.handle` says who).
+
+The first message counts as one outbound message and remains subject to
+message limits.
 
 Response (`200`), the shape of a send plus the group:
 
@@ -89,12 +93,13 @@ several numbers, `chat` also carries `line` and `line_id`.
 **Sent, group id pending.** Rarely, the first message goes out to everyone
 before the group's id is known. The answer is still `200` with `"ok": true`,
 but `"status": "group_unconfirmed"` and `"chat": null`. The message is
-stored and counted (`record`), and each member counts as a contact, so
+stored and counted (`record`), and each new member counts toward the daily
+new-contact allowance, so
 **don't send it again**: a retry starts a second group. The group shows up,
 with its real `chat_id`, in `GET /api/imessage/groups` (and a `group.updated`
 on the live stream) once someone in it replies.
 
-## Send to a group
+## Send to a group {#send-to-a-group}
 
 `POST /api/imessage/send` with `chat_id` instead of `to` (pass exactly one
 of them):
@@ -116,9 +121,9 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
 - The unanswered-message rule (`awaiting_reply`), the on-iMessage check and
   the automatic name-and-photo share are 1:1 rules: a group send skips them.
 
-## Read groups and their messages
+## Read groups and their messages {#read-groups-and-their-messages}
 
-```http
+```
 GET /api/imessage/groups
 ```
 
@@ -163,23 +168,59 @@ listed with its messages, with `"left": true`; nothing can be sent into it
 encoded chat id deletes that group's stored messages; like a 1:1 delete, nothing is
 unsent and nobody in the group is told.
 
-## Rename, add, remove, leave
+## Rename, set a photo, add, remove, leave {#rename-set-a-photo-add-remove-leave}
 
-```http
+```
 POST /api/imessage/groups/update
 Content-Type: application/json
 {"chat_id": "iMessage;+;chat123456789", "name": "Launch crew 2026", "add": ["+16465550199"], "remove": ["jane@example.com"]}
 ```
 
-- `name` (optional): the new name, up to 60 characters.
+- `name` (optional): the new name, up to 60 characters. Pass an empty string
+  to remove the name; omit it to keep the current name.
+- `image_b64` (optional): a base64 JPEG, PNG, GIF, HEIC, WebP, TIFF or BMP
+  image under 5 MiB to set as the shared group photo. Animated images use
+  their first frame. Omit it to keep the current photo.
+- `remove_photo: true` (optional): clear the shared group photo. Do not
+  combine it with `image_b64`. If the selected line returns
+  `409 client_update_required`, contact support to enable group photos;
+  no change has been sent. A name and photo can be changed in the same request.
 - `add` / `remove` (optional): handles to add to, or remove from, the
   group. A member added who has texted STOP is refused with `403
-  recipient_opted_out`, and someone new to the line counts as a new
-  contact on the day you add them, as when you start a group.
+  recipient_opted_out`. New members are checked for iMessage and count toward
+  the line's daily new-contact allowance. The rolling 15-minute new-contact
+  cap does not block adding members. Adding members does not itself count
+  as an outbound message.
 - Response: `{"ok": true, "chat": {"chat_id": …, "name": …, "participants": […]}}`,
   the group after the change.
 
-```http
+For example, name a group and set its photo together:
+
+```json
+{"chat_id": "iMessage;+;chat123456789", "name": "Launch crew", "image_b64": "<base64 image bytes>"}
+```
+
+The photo is shared through Messages with the other group members. Once the
+photo is known, group objects in `GET /api/imessage/groups`,
+`GET /api/imessage/conversations` and `group.updated` include:
+
+```json
+{"photo": {"url": "/api/imessage/groups/photo?chat_id=iMessage%3B%2B%3Bchat123456789&v=…", "updated_at_ms": 1757400300000}}
+```
+
+Fetch that URL with the same `Authorization: Bearer …` header used for the
+API. On accounts with several lines the URL also selects its `line_id`.
+The endpoint returns the image bytes; group JSON does not embed them. When no
+current photo is available, including after removal, the value is `"photo": null`;
+a group whose photo has never been reported omits the field. To set a photo on
+a new group, create it first and update the returned `chat_id`.
+
+Name and photo changes made by other group members are reflected in these
+group objects and the live `group.updated` stream. Their native system items
+also arrive as `group.event` webhooks, with `renamed` or `photo_changed` as
+the event type.
+
+```
 POST /api/imessage/groups/leave
 Content-Type: application/json
 {"chat_id": "iMessage;+;chat123456789"}
@@ -189,7 +230,7 @@ Answers `{"ok": true}`. Your number leaves the group: it stops receiving its
 messages, and the group drops out of `GET /api/imessage/groups`. The stored
 messages stay readable.
 
-## Typing, reactions, replies and polls
+## Typing, reactions, replies and polls {#typing-reactions-replies-and-polls}
 
 - **Typing:** `POST /api/imessage/typing` with `chat_id` instead of `to`
   shows your "…" in the group. When a member types, the `typing` object of
@@ -204,7 +245,7 @@ messages stay readable.
 - **Polls:** `poll` with `chat_id` sends a poll to the group; every member
   can vote, and `voters` lists each member's handle.
 
-## Webhooks and the live stream
+## Webhooks and the live stream {#webhooks-and-the-live-stream}
 
 Group messages arrive as the same events as 1:1 ones (`message.received`,
 `message.sent`, `message.failed`, `reaction.*`, `poll.voted`), each
@@ -246,7 +287,7 @@ data: {"type":"group","event":"group.updated","chat":{"chat_id":"iMessage;+;chat
 
 It carries the whole group, so keep the one with the newest `updated_at_ms`.
 
-## MCP
+## MCP {#mcp}
 
 When at least one of your numbers has group chats on, the
 [MCP](/imessage/mcp) connector adds them too (an account without them sees the same
@@ -259,11 +300,11 @@ tools as before):
 | `show_typing` | `chat_id?` (instead of `to`) | "…" in a group. |
 | `create_group_chat` | `to`, `text`, `name?`, `line?` | Same as `POST /api/imessage/groups`. |
 | `list_group_chats` | — | Same as `GET /api/imessage/groups`. |
-| `update_group_chat` | `chat_id`, `name?`, `add?`, `remove?`, `leave?` | Same as `/groups/update`, or `/groups/leave` with `leave: true`. |
+| `update_group_chat` | `chat_id`, `name?`, `image_b64?`, `remove_photo?`, `add?`, `remove?`, `leave?` | Same as `/groups/update`, or `/groups/leave` with `leave: true`. Photo options appear when an account has an updated line; they cannot be combined with `leave`. |
 
 `list_conversations` shows each group by its name (or its members).
 
-## Errors
+## Errors {#errors}
 
 | HTTP | `code` | Meaning | What to do |
 |---|---|---|---|
@@ -271,16 +312,22 @@ tools as before):
 | 404 | `unknown_chat` | No line on your account has that `chat_id`. Nothing was sent. | Use a `chat_id` from `GET /api/imessage/groups` or a message. |
 | 409 | `client_update_required` | This line requires an update to support group chats. Nothing was sent. | Try again after the update. |
 | 403 | `recipient_opted_out` | A member (or a member you are adding) has an active opt-out. `error.handle` says who. | Remove them from the group, or leave it. |
-| 429 | `new_contact_limit` | Starting a group or adding members would exceed the line's new-contact allowance. | On Pro, ask the new contacts to text you first or upgrade to Growth. On Growth, wait `retry_after_s` or add fewer new members. |
+| 429 | `new_contact_limit` | Starting a group, or adding members, would go over the line's daily new-contact allowance. The rolling 15-minute cap does not apply to these operations. | Wait `retry_after_s`, or start with fewer new people. |
 | 422 | `not_on_imessage` | A new member isn't on iMessage. | Leave them out. |
-| 422 | `invalid_request` | Both or neither of `to` and `chat_id`, fewer than 2 or more than 31 members, a name over 60 characters… `error.fields` lists them. | Fix the input. |
+| 422 | `invalid_request` | Both or neither of `to` and `chat_id`, fewer than 2 or more than 31 other members in `to`, a name over 60 characters… `error.fields` lists them. | Fix the input. |
 
-## Limits and compliance
+## Limits and compliance {#limits-and-compliance}
 
-- **Each new person is a new contact.** Starting a group, or adding someone
-  to one, counts every member the line has never exchanged a message with as
-  a new contact (see [Limits](/imessage/errors-limits-and-compliance#limits)). After
-  that, members are known contacts: a 1:1 text to one of them is not new.
+- **New members count toward the day, without the 15-minute cap.** Starting
+  a group or adding members bypasses the rolling 15-minute new-contact cap.
+  Every member the line has never exchanged a message with still counts
+  toward its daily new-contact allowance (see
+  [Limits](/imessage/errors-limits-and-compliance#limits)). After that, members are
+  known contacts: a 1:1 text to one of them is not new.
+- **Messages still count.** The group's first message and later sends each
+  count as one outbound message toward usage and message limits, regardless
+  of the number of members. Renaming a group or changing its members does
+  not add an outbound message to usage.
 - Group messages containing **STOP** are delivered as ordinary messages. A
   member can opt out by texting STOP directly to your number. Sends into any
   group they are in are refused while their opt-out is active.
@@ -288,7 +335,7 @@ tools as before):
   each of them must have agreed to hear from you
   ([Compliance](/imessage/errors-limits-and-compliance#compliance-you-need-consent)).
 
-## Not covered
+## Not covered {#not-covered}
 
 - **Broadcast is not a group.** `POST /api/imessage/broadcast` still sends
   each recipient their own 1:1 message; use a group when the members should
@@ -300,3 +347,5 @@ tools as before):
   another ZeroSettle number; triggers never fire into a group.
 - **CRMs:** group messages are not logged in Close or HubSpot.
 - **Chat backgrounds** set in a group are not reported.
+
+---

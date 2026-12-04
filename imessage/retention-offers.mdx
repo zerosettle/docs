@@ -9,10 +9,7 @@ users have turned off) never arrives. Done right, the first text lands about
 two seconds after their thumb leaves the screen — while the phone is still in
 their hand.
 
-Use Growth to send a first message to an opted-in customer. On Pro, a customer
-texts your number before you can reply with an offer.
-
-## The moment
+## The moment {#the-moment}
 
 Pick one trigger per offer and debounce it. Good ones:
 
@@ -20,7 +17,7 @@ Pick one trigger per offer and debounce it. Good ones:
 |---|---|---|
 | App goes to the background on the paywall | `UIApplication.willResignActiveNotification` | "wait" → "we saved your spot 🥺" → "how about 30% off?" |
 | Cancel flow reached the last step | Your cancel flow | "Before you go: 2 months free if you stay." |
-| Trial ends tomorrow, no card | Your billing system | "Your trial ends tomorrow. Reply YES to keep your plan at $4.99." |
+| Trial ends tomorrow, no card | Your billing system | "Your trial ends tomorrow. Reply YES to keep your plan at \$4.99." |
 | No session for 7 days | A nightly job | "We miss you. Your streak is still saved: 30% off to pick it back up." |
 
 The first one is the highest-converting and the hardest to get right, so the
@@ -28,14 +25,14 @@ rest of this section is built around it. Two things make or break it:
 **speed** (the text has to arrive before they have unlocked the next app) and
 **precision** (it fires from the one screen you care about, once).
 
-## Consent first
+## Consent first {#consent-first}
 
 The user must have given you their number **for messages from you**: a phone
 field in onboarding with a line that says you'll text them, or a "Text me my
 offers" toggle. Store the timestamp. Without it, do not send: see
 [Compliance](/imessage/errors-limits-and-compliance#compliance-you-need-consent).
 
-## Wire it — the app
+## Wire it — the app {#wire-it-the-app}
 
 The app's only job is to tell your backend "this user just left the paywall"
 as fast as possible. The ZeroSettle token stays on your server, which owns the
@@ -124,7 +121,7 @@ budget). Do not ship it: the token would be in the binary.
 
 </Note>
 
-## Wire it — the backend
+## Wire it — the backend {#wire-it-the-backend}
 
 Send a short sequence, not one long message. Three texts a few seconds apart
 read like a person typing; one paragraph reads like a campaign. Send them one
@@ -167,7 +164,7 @@ message, so the sequence arrives as your brand, not a bare number.
 Measured on a real device: the first text is on the recipient's Lock Screen
 2–3 s after they leave the app, the third by about 9 s.
 
-## Close the loop
+## Close the loop {#close-the-loop}
 
 Offers that ask for a reply need a webhook (see
 [Webhooks](/imessage/webhooks-step-by-step)). On `message.received`, match the handle
@@ -196,7 +193,7 @@ bubble and does not read as another marketing message. The deep link should
 open the paywall with the discount already applied — every extra tap between
 "YES" and the purchase button loses people.
 
-## Test it
+## Test it {#test-it}
 
 Run it on a real device: background tasks and iMessage delivery do not exist
 in the Simulator. Log the trigger and each send with `os.Logger`, plug the
@@ -211,7 +208,7 @@ Open the paywall, swipe home, and check three things: the ping left within
 twice without reopening the paywall sent nothing the second time. The console
 at `/imessage` shows every send and its status as it happens.
 
-## Rules of thumb
+## Rules of thumb {#rules-of-thumb}
 
 - **One offer per trigger, one trigger per user per week.** Retention texts
   work because they are rare. Enforce it on the backend; the app's
@@ -225,10 +222,12 @@ at `/imessage` shows every send and its status as it happens.
   it to your backend). Nothing promotional before 8 am or after 9 pm.
 - **Honor STOP** in the same webhook: mark the handle opted out and never
   message it again.
-- **New-contact limit.** A first message to a user who has never texted you
-  counts toward your Growth account's daily allowance. Queue first messages
-  within the [new-contact limits](/imessage/errors-limits-and-compliance#limits).
-  A `429 new_contact_limit` tells you how long to wait in `error.retry_after_s`.
+- **New-contact limit.** Use Growth to start conversations with opted-in
+  users. Queue offers within your account's daily allowance and pace direct
+  sends to 3 new contacts per line per rolling 15 minutes. On
+  `429 new_contact_limit`, wait `error.retry_after_s`.
 - **No link until they reply.** A link to someone who has never texted you
   can't be tapped (see [Links in a first message](/imessage/send-a-message#links-in-a-first-message)).
   Ask for the YES first and send the deep link with the confirmation, as above.
+
+---

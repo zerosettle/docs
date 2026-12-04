@@ -19,7 +19,7 @@ ZeroSettle has done the verification.
 
 </Note>
 
-## How it works
+## How it works {#how-it-works}
 
 1. The app asks your backend to start an attempt. The backend returns a short
    random code (`4F7K2Q`) and stores it with a 10-minute expiry.
@@ -34,7 +34,7 @@ ZeroSettle has done the verification.
 The user sees: tap, Messages opens, tap Send, swipe back, signed in. Their
 Messages thread shows one outbound "SIGNIN 4F7K2Q" with a 👍 from your brand.
 
-## The app
+## The app {#the-app}
 
 ```swift
 import UIKit
@@ -61,7 +61,7 @@ Because the recipient is an iMessage line, the message goes as iMessage. On a
 device with no iMessage (an iPad with no number is fine; an Android phone is
 not), fall back to your existing sign-in.
 
-## From the browser
+## From the browser {#from-the-browser}
 
 The same flow works on the web, with the same backend: only the "open
 Messages" step changes. There are two cases, and one page handles both.
@@ -142,7 +142,7 @@ Details that matter:
 - **Fallback.** If the attempt expires (the user has no iMessage device at
   hand), offer your usual sign-in — the page already knows the state.
 
-## The backend
+## The backend {#the-backend}
 
 Everything except `mint_session`, which is provider-specific and shown below.
 
@@ -207,7 +207,7 @@ before matching the code. On iMessage, `handle` is what Apple attached to the
 message, typically an E.164 number or an email address. Use it as the user's
 verified identifier exactly as returned.
 
-## Minting the session — Firebase
+## Minting the session — Firebase {#minting-the-session-firebase}
 
 Firebase Phone Auth is tied to Firebase's own SMS delivery, so use a **custom
 token**: your backend, with the Admin SDK, finds or creates the user by the
@@ -252,7 +252,7 @@ Notes:
   `user.link(with:)` later, or you can set `phone_number` on their existing
   record with `auth.update_user`, instead of creating a second account.
 
-## Minting the session — Supabase
+## Minting the session — Supabase {#minting-the-session-supabase}
 
 Supabase issues phone sessions only through its own OTP check, but it lets you
 **own the delivery** via the Send SMS hook: when someone requests a phone OTP,
@@ -326,7 +326,7 @@ valid for the OTP expiry you set in the dashboard (default 60 seconds, so
 keep the app's polling interval short), and is bound to the phone number that
 just texted you. Set the hook's SMS template to anything; it is never sent.
 
-## Minting the session — Auth0
+## Minting the session — Auth0 {#minting-the-session-auth0}
 
 Auth0 Passwordless SMS has the same shape: Auth0 generates the code and hands
 it to a **Send Phone Message** Action you write. Hold the code in the Action
@@ -391,7 +391,7 @@ Passwordless codes in Auth0 are valid for 3 minutes by default. The Action
 runs inside Auth0's 20-second limit; your hold endpoint returns in
 milliseconds.
 
-## Minting the session — Clerk
+## Minting the session — Clerk {#minting-the-session-clerk}
 
 Clerk's Backend API can mint a **sign-in token** for any user, which is
 exactly what this flow needs. Find or create the user by the verified handle,
@@ -423,7 +423,7 @@ func finishSignIn(_ s: AttemptState) async throws {
 }
 ```
 
-## Minting the session — anything else (or your own)
+## Minting the session — anything else (or your own) {#minting-the-session-anything-else-or-your-own}
 
 The contract is the same for every provider: after ZeroSettle proves the
 handle, your backend issues whatever your app already accepts.
@@ -440,7 +440,7 @@ handle, your backend issues whatever your app already accepts.
   account rather than create a second one; most providers expose a link or
   update-user call for this.
 
-## Security checklist
+## Security checklist {#security-checklist}
 
 - Codes are random and single-use, from a 32-character alphabet, 6 long
   (a billion combinations), and expire in 10 minutes.
@@ -459,3 +459,5 @@ handle, your backend issues whatever your app already accepts.
   it is visible in the console at `/imessage`.
 - A user who texted STOP earlier can still sign in: they are texting you, so
   nothing is sent to them but a tapback.
+
+---

@@ -7,7 +7,14 @@ shape every `/api/imessage/*` route uses, the full code table, the limits
 (new contacts, sizes, timeouts), and the consent rules you are responsible
 for.
 
-## Error shape
+## Number changes {#number-changes}
+
+The line keeps its `line_id`, message history, webhook settings and signing
+secret. Recipients see the new phone number. Use the stable `line_id` if
+your integration selects a particular line for sends. The account owner can
+review line status and replacement options in the console.
+
+## Error shape {#error-shape}
 
 Every error on `/api/imessage/*` is JSON with a machine-readable `code`:
 
@@ -32,11 +39,13 @@ A failed send or reaction keeps its `record` (the stored row with
 | 402 | `ai_credits_exhausted` | `POST /api/imessage/agent/start` when the account has fewer [credits](/imessage/ai-agent#credits) left than the first message needs, or a video send with fewer left than the video costs (1 per 3 MB). Nothing was sent. `error.left`, `error.needed` and `error.buy_url` say how many are left, how many it needs, and where to buy more (`error.resets_at` is `null`: nothing refills). | Buy more at `error.buy_url`, or send fewer first-message texts. |
 | 403 | `forbidden` | Not a line account, or a line token on a non-iMessage route. | — |
 | 403 | `recipient_opted_out` | They texted STOP (see below). `error.handle` and `error.opted_out_at` say who and when. | Don't retry. Only their START opts them back in. |
-| 403 | `awaiting_reply` | You already sent this contact 2 messages and they have never replied. Messages sent within 5 minutes of each other count as one, so a greeting plus a link is one. Once they send anything back (a text, photo, video, voice note or tapback), the limit is gone for good. `error.handle` and `error.unanswered` say who and how many. | Wait for their first reply. |
-| 403 | `attachment_before_reply` | A photo, video, voice message or poll to a contact who has never sent this number anything. Nothing was sent or stored. `error.handle` and `error.kind` (`image`, `video`, `audio` or `poll`) say who and what. | Send text until they reply. |
+| 403 | `line_suspended` | Outgoing sends are unavailable on this line. | Stop retries and direct the account owner to the console for next steps. |
+| 403 | `awaiting_reply` | You already sent this contact 2 message bursts and they have never replied. Messages sent within 5 minutes of a burst's first message count as one, so a greeting plus a link is one. Once they send anything back (a text, photo, video, voice note or tapback), the limit is gone for good. `error.handle` and `error.unanswered` say who and how many. | Wait for their first reply. |
+| 403 | `attachment_before_reply` | A photo, video, voice message, contact card or poll to a contact who has never sent this number anything. Nothing was sent or stored. `error.handle` and `error.kind` (`image`, `video`, `audio`, `contact` or `poll`) say who and what. | Send text until they reply. |
 | 403 | `managed_by_zerosettle` | A send from Close or HubSpot would come from a line managed by the AI agent: it answers there. With several numbers, a new conversation has to name a line managed by API. `POST /api/imessage/send` and MCP `send_imessage` aren't refused. | Send it with `POST /api/imessage/send`, start it with `POST /api/imessage/agent/start`, or set the group back to `managed_by: "api"`. |
-| 404 | `not_found` | No such message on this line, no stored recording / photo / video / poster / profile photo for that route, or a video id (`GET /api/imessage/videos/{id}`, or `video_id` on `/send` or `/broadcast`) that isn't one of your uploads. Nothing was sent. | — |
+| 404 | `not_found` | No such message on this line, no stored recording / photo / video / contact card / poster / profile photo for that route, or a video id (`GET /api/imessage/videos/{id}`, or `video_id` on `/send` or `/broadcast`) that isn't one of your uploads. Nothing was sent. | — |
 | 409 | `conflict` | E.g. reacting to a message that was never delivered (no GUID). | — |
+| 409 | `line_replacement_pending` | A replacement has switched numbers and is still activating its saved profile. Nothing was sent. | Check replacement status in the console and wait for activation. |
 | 409 | `no_conversation` | Typing at a handle the line has never exchanged a message with. | Send a message first. |
 | 409 | `poll_unsupported` | A poll from a line that requires an update to send polls. Nothing was sent or stored. | Send text, or try again after the update. |
 | 409 | `video_unsupported` | A video when videos are disabled for the account, or the line requires an update to send videos. Nothing was sent, stored or charged. | Send a photo or a link, or contact ZeroSettle about availability or the update. |
@@ -44,6 +53,8 @@ A failed send or reaction keeps its `record` (the stored row with
 | 413 | `video_too_large` | A video upload over 100 MB. | Trim or compress it first. |
 | 422 | `video_invalid` | A video that isn't MP4/MOV/WebM or can't be read, has no picture or runs longer than a minute, or a `video_id` that failed processing. `error.message` says which. Nothing was sent. | Fix the file and upload it again. |
 | 409 | `no_profile` | Sharing the name and photo before setting them. | `PUT /api/imessage/profile` first. |
+| 409 | `contact_card_unsupported` | The sending line needs a client update before sending saved contact cards (2.0.79+). Nothing was sent. | Ask ZeroSettle to update the line. |
+| 409 | `contact_card_unavailable` | The saved name, photo or line number cannot make a valid contact card, or the card exceeds 5 MiB. Nothing was sent. | Save a valid name and JPEG/PNG photo in the sender profile, then try again. |
 | 409 | `not_managed` | `POST /api/imessage/agent/start` on a line group managed by API. | `PUT /api/imessage/agent` with `managed_by: "zerosettle"` first. |
 | 502 | `agent_unavailable` | `POST /api/imessage/agent/start` with `first_message_enabled: false`: the agent couldn't write the opening text just now. Nothing was sent. | Try again, or turn `first_message` back on. |
 | 404 | `unknown_line` | The `line_id` or `line` given is not one of your account's lines. | Use an `id` (or `number`) from `lines` in `GET /api/imessage/line`. |
@@ -63,14 +74,14 @@ A failed send or reaction keeps its `record` (the stored row with
 | 429 | `line_busy` | The line was busy for the whole retry window. | Retry after 2 s. |
 | 429 | `rate_limited` | A video upload (`POST /api/imessage/videos`, or a send with `video_b64`) while the account already has 3 videos processing, or 10 are processing across ZeroSettle. `Retry-After: 30`, `error.retry_after_s` 30. Nothing was stored or sent. | Wait for one to be `ready` (or 30 s), then retry. |
 | 429 | `daily_limit` | The number has sent and received 10,000 messages today (see below). `error.used`, `error.limit`. | Wait `retry_after_s` (the next 3 AM Eastern). |
-| 429 | `new_contact_limit` | The send would exceed the line's new-contact allowance (see below). | On Growth, wait `error.retry_after_s` before retrying. On Pro, ask the contact to text you first or [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade). |
+| 429 | `new_contact_limit` | Too many *new* contacts in the window (see below). | Wait `retry_after_s`. Eligible Pro accounts can [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade) to start conversations. |
 | 429 | `agent_call_limit` | `POST /api/imessage/agent/start` with `first_message_enabled: false` when the AI agent was already asked to write to that contact 60 times today (UTC), counting the times it decided to send nothing. Nothing was sent. | Wait `retry_after_s`. |
-| 503 | `phone_offline` / `phone_timeout` | The line is temporarily unreachable or did not answer. | Retry with backoff. |
+| 503 | `phone_offline` / `phone_timeout` | The line is temporarily unreachable or did not answer. | For offline, retry with backoff. For timeout, inspect message history before retrying: the send may have gone. |
 | 503 | `unavailable` | Video storage is briefly unavailable (an upload, a video send, or fetching a video or its poster). Nothing was sent or charged. | Retry in a minute. |
 | 502 | `send_failed` | The line could not send it (e.g. a bad handle). | Fix the input. |
 | 502 | `typing_failed` | The line could not raise the typing indicator for that handle. | Fix the input; it is best-effort anyway. |
 
-## Limits
+## Limits {#limits}
 
 Each number allows **10,000 messages a day, sent and received, with known
 contacts** (people who texted it first, or whom it already has a conversation
@@ -80,14 +91,14 @@ resets; incoming messages still arrive. The console and `GET /api/imessage/line`
 show the last 30 days' counts (rolling; texts, voice messages, photos, and
 videos, not reactions) with `limit: null`. The other enforced allowances
 are new contacts and unanswered messages, and, for the hosted AI agent and
-for videos, credits:
+for videos and FaceTime Audio, credits:
 
 | Usage | Allowance | Enforced? |
 |---|---|---|
 | Messages, sent and received | **10,000 / day** per number, reset at 3 AM Eastern | Yes — `429 daily_limit` |
-| New contacts | **Pro** is inbound-only. **Growth** starts with **50 new contacts/day** across the account, with options up to **500/day**. On Growth, a number can start conversations with up to **3 new contacts per 15 minutes**. Daily limits reset at 3 AM Eastern. | Yes — `429 new_contact_limit` |
-| Unanswered messages | **2** per contact until their first reply | Yes — `403 awaiting_reply` |
-| Photos, videos, voice messages and polls | Only to contacts who have replied at least once | Yes — `403 attachment_before_reply` |
+| New contacts | Pro is **inbound-only**. Growth starts at **50 opted-in new contacts per day** with capacity up to **500 per day**. Growth direct sends are paced at **3 / 15 min** per number. Daily limits reset at 3 AM Eastern. | `429 new_contact_limit` when an allowance is reached |
+| Unanswered messages | **2 message bursts** per contact until their first reply; messages within 5 minutes of the burst's first message count as one | Yes — `403 awaiting_reply` |
+| Photos, videos, voice messages, contact cards and polls | Only to contacts who have replied at least once | Yes — `403 attachment_before_reply` |
 | Texts the hosted AI agent sends | **500 free credits** on Pro, **1,000** on Growth, once per account; packs add more ([credits](/imessage/ai-agent#credits)) | Yes — the agent goes quiet; `402 ai_credits_exhausted` on `/agent/start` |
 | Videos | **1 credit per 3 MB** of each video sent (per recipient) or received, rounded up (a full minute is about 6), from the same credits; a received one is free when fewer are left | Yes — `402 ai_credits_exhausted` |
 
@@ -98,12 +109,12 @@ for videos, credits:
   JPEG or PNG, 3 MB. A received video is delivered up to 60 MB.
 - Handles: E.164 phone numbers or iMessage email addresses, up to 128
   characters.
-- **New contacts.** Pro lets you reply to people who text you first. To start
-  conversations with opted-in contacts, [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade)
-  for \$199/month per number. Check `usage.new_contacts.limit` in
-  `GET /api/imessage/line` for your account's daily allowance. Growth also has
-  a rolling limit of **3 new contacts per 15 minutes per number**. The daily
-  count resets at 3 AM Eastern. A daily-limit response has `window: "day"`. A
+- **New contacts.** Pro is inbound-only. Use [Growth](/imessage/your-imessage-number#pricing)
+  to start conversations with opted-in people. On Growth, each line can reach
+  up to **3 new contacts per rolling 15 minutes** in direct sends. Read
+  `GET /api/imessage/line` for your configured daily allowance. The day runs
+  from 3 AM to 3 AM Eastern (midnight Pacific). `usage.new_contacts` resets to
+  zero then; the 429's `window` is `"day"`. A
   "new contact" is a handle the line delivers a text, voice message, photo,
   or video to **first**; reactions, typing, profile shares, and failed sends never
   count. Anyone who texted the line first never counts, and neither does an
@@ -112,18 +123,19 @@ for videos, credits:
   conversation makes that handle a new contact again. With [more than one
   number](/imessage/your-imessage-number#more-than-one-number) each number has its
   own daily limit and `usage` shows the account's total.
-  In a [group chat](/imessage/group-chats), each member new to the line counts as a
-  new contact when you start the group or add them.
-- **Unanswered messages**: at most **2 messages** to a contact who has never
+  Starting a [group chat](/imessage/group-chats) or adding members bypasses the
+  rolling 15-minute new-contact cap. Each member new to the line still
+  counts toward its daily new-contact allowance, and messages sent into the
+  group still count toward outbound message usage and limits.
+- **Unanswered messages**: at most **2 message bursts** to a contact who has never
   sent the line anything (a text, photo, video, voice note, or tapback). After their
-  first reply there is no limit for that contact. Messages
+  first reply this unanswered-message limit no longer applies; the number's
+  other limits still apply. Messages
   sent within 5 minutes of the first count as one, so a greeting plus a link
-  is one; put the link in the same message when you can. A third is refused
+  is one; put the link in the same message when you can. A third burst is refused
   with `403 awaiting_reply` (nothing sent or stored; `error.handle` and
   `error.unanswered` say who and how many) until they first reply. Failed sends
-  and the line's own tapbacks don't count. Repeated messages to people who
-  never answer are the fastest way to get a number flagged by Apple: when
-  that happens every send fails, to everyone.
+  and the line's own tapbacks don't count.
 - **Attachments wait for a reply**: until a contact has sent the line
   anything (a text, photo, video, voice note, or tapback), it can only text them:
   a photo, video or voice message is refused with `403 attachment_before_reply`
@@ -138,28 +150,26 @@ for videos, credits:
 - Webhook: HTTPS only (HTTP for localhost), 10 s timeout, 3 retries, no redirects
   followed.
 
-## Message retention and HIPAA
+## Message retention and HIPAA {#message-retention-and-hipaa}
 
-Automatic message expiration is currently unavailable. You can remove stored
-messages using the [delete-conversation endpoint](/imessage/read-messages#delete-a-conversation).
-Configurable message retention is planned as part of the HIPAA update at no
-extra charge. The release date is unannounced.
+Messages are currently stored until deleted. To remove a thread from
+ZeroSettle now, use [Delete a conversation](/imessage/read-messages#delete-a-conversation).
+Configurable message retention is planned with the HIPAA update at no extra
+charge. A release date has yet to be announced.
 
-HIPAA plan eligibility, pricing and availability are unannounced. You must
-have a signed Business Associate Agreement (BAA) with ZeroSettle before using
-the service for protected health information (PHI). See the
-[iMessage API Terms of Service](https://zerosettle.io/legal/imessage-terms/).
+Plan eligibility, pricing, and availability for HIPAA support and Business
+Associate Agreements (BAAs) have yet to be announced. Use ZeroSettle for
+protected health information (PHI) only if you have executed a valid BAA
+with ZeroSettle. See the [iMessage terms](https://zerosettle.io/legal/imessage-terms/).
 
-<a id="compliance-you-need-consent" />
-
-## Compliance — you need consent
+## Compliance — you need consent {#compliance-you-need-consent}
 
 <Warning>
 
 Use ZeroSettle only to contact people who agreed to hear from
 you for the intended purpose. Requirements depend on the message's purpose,
 sending technology and jurisdiction. Establish consent independently of
-the delivery method. Include opt-out instructions in your message when your workflow requires them.
+the delivery method. Include any required opt-out instructions in your own message content.
 
 </Warning>
 
@@ -171,9 +181,8 @@ the delivery method. Include opt-out instructions in your message when your work
   Do-not-call and state-law requirements may apply independently.
 - **Canada (CASL), UK/EU (PECR, GDPR ePrivacy), Australia (Spam Act):** consent
   first, an easy opt-out in every campaign, and records of who agreed and when.
-- **Carrier and Apple rules:** unsolicited volume gets a number filtered or
-  deactivated. The new-contact limits above exist for this reason; they are a
-  floor, not a licence.
+- Get consent from each recipient before sending, regardless of how many
+  new contacts your plan allows.
 
 What "consent" means in practice:
 
@@ -186,10 +195,9 @@ What "consent" means in practice:
 4. Don't message before 8 am or after 9 pm in the recipient's time zone for
    anything promotional.
 
-ZeroSettle suspends lines used for unsolicited messaging. If you are unsure
-whether you have consent, you don't.
+If consent is unclear, get permission before sending.
 
-## STOP is enforced
+## STOP is enforced {#stop-is-enforced}
 
 When a contact texts **STOP** directly to your number, the server records it
 and blocks every number on your account from reaching them:
@@ -202,11 +210,12 @@ and blocks every number on your account from reaching them:
   "wrong number" or "leave me alone". Matching uses the whole message or
   first sentence, ignoring case, spacing, apostrophes and end punctuation;
   a phrase appearing elsewhere in a longer sentence is not enough.
-  `CANCEL` and `END` are not currently recognized opt-out keywords. This same
-  parser applies to incoming SMS as well.
+  `CANCEL` and `END` are not currently recognized opt-out keywords. The same
+  parser applies to messages received via SMS.
 - In group chats, STOP and other opt-out keywords are delivered as ordinary
   messages, including when someone replies to or mentions your number.
 - **What is blocked:** texts, voice messages, photos and videos (`POST /send`),
+  saved contact cards (`POST /profile/contact-card`),
   reactions, typing indicators and name-and-photo shares to that handle all
   return `403 recipient_opted_out` with `error.handle` and
   `error.opted_out_at`. Nothing is sent and nothing is stored. The

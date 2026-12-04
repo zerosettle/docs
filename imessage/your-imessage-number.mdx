@@ -1,68 +1,90 @@
 ---
 title: "Your iMessage number"
+tag: "GET"
 ---
 
 ZeroSettle gives you a dedicated **phone number** on iMessage, backed by Apple
-hardware. [SMS fallback](/imessage/send-a-message#sms-fallback) can use the same number for eligible plain text to phones without iMessage, including Android.
-The API calls this number your
-*line*. You can:
+hardware. The API calls this number your *line*. You can:
 
-- send an iMessage from that number to a registered phone number or iMessage
-  email, with SMS fallback for eligible plain text to phone numbers;
+- send iMessages from that number to a registered phone number or iMessage
+  email, with [SMS fallback](/imessage/send-a-message#sms-fallback) for eligible texts to
+  phone numbers without iMessage, including Android;
 - read every conversation and message on it, both directions;
 - register a **webhook** and get an HTTP POST the moment someone replies;
 - log every conversation in your CRM and text from inside it (see
   [CRM integrations](/imessage/crm-integrations));
 - watch it all live in the console at `/imessage`.
 
-## Pricing
+## Pricing {#pricing}
 
-Pro and Growth are billed monthly by Stripe with a **30-day money-back
-guarantee** (ask within 30 days and you are refunded in full and the
-subscription is cancelled). Enterprise is available through sales.
+Three plans are available. Pro and Growth are billed monthly by Stripe with
+a **30-day money-back guarantee** (ask within 30 days and you are refunded
+in full and the subscription is cancelled):
 
-- **Pro** — **\$49/month** for one dedicated iMessage number. With inbound-only Pro,
-  people text you first and you can reply through the API, the console, or the
-  hosted AI agent. Each number supports **10,000 messages a day**, sent and
-  received, with known contacts. [Sign up for Pro](https://portal.zerosettle.io/imessage).
+- **Pro** — **\$49/month** for one dedicated iMessage number. Pro is
+  **inbound-only**. People text your number first, and you can reply through
+  the REST API, console, or hosted AI agent. Signed webhooks deliver incoming
+  messages. [Sign up online](https://portal.zerosettle.io/imessage?start=1).
 - **Growth** — starts at **\$199/month** to start conversations with up to
-  **50 opted-in new contacts per day**. Add capacity to reach up to **500 new
-  contacts per day**. Budget about **\$200/month for each additional 50 new
-  contacts per day**. Your Growth offer confirms your daily allowance and
-  monthly price. Growth includes team members.
-  Existing Pro customers can upgrade the numbers on their subscription in the
-  [console](https://portal.zerosettle.io/imessage#upgrade) for **\$199/month per
-  number**. The upgrade is prorated today. A free trial ends at the upgrade
-  and the first Growth month is charged.
-- **Enterprise** — custom pricing through sales for high volume and
-  compliance needs.
+  **50 opted-in new contacts per day**. Add capacity up to **500 per day**.
+  For budgeting, estimate about \$200/month for each additional 50 new contacts
+  per day. Your Growth offer confirms your capacity and monthly price.
+  Growth includes team members. [See Growth plans](https://zerosettle.io/imessage-api/#plans).
+  Eligible Pro accounts can upgrade their
+  subscription numbers in the [console](https://portal.zerosettle.io/imessage#upgrade)
+  for **\$199/month per existing billed number**. The upgrade includes one
+  additional iMessage number at no extra charge. Each number can start
+  conversations with **25 opted-in new contacts per day**. The upgrade is
+  prorated. If you're on a free trial, the trial ends and the first Growth
+  month is charged when you upgrade.
 
-Pro and Growth can add numbers from the console or the API. Each number is
-billed monthly. See [Add a line](/imessage/your-imessage-number#add-a-line)
-for how to check the price and add a number.
+- **Enterprise** — arranged with ZeroSettle, with account-specific prices
+  for added numbers and a configurable daily new-contact allowance. An
+  Enterprise upgrade keeps the existing subscription and its prices. The base
+  price shown in the console is separate from Stripe billing. Confirm your
+  agreed billing terms with ZeroSettle.
 
-For current deletion options and the status of configurable message retention
-and HIPAA support, see [Message retention and HIPAA](/imessage/errors-limits-and-compliance#message-retention-and-hipaa).
+See [Message retention and HIPAA](/imessage/errors-limits-and-compliance#message-retention-and-hipaa)
+for deletion options and planned updates.
 
-Both include **credits** for the [hosted AI agent](/imessage/ai-agent), which
+Eligible accounts can add numbers from the console or the API (see
+[Add a line](/imessage/your-imessage-number#add-a-line)). New Pro numbers cost
+**\$49/month each**, paid for a full month when added, with their own
+subscriptions and renewal dates. Existing numbers keep their billing terms.
+Growth and Enterprise additions use the account's per-number price and
+subscription renewal date. Check `GET /api/imessage/line` for your account's
+current usage and applicable limits. Each number allows up to 10,000 messages
+a day, sent and received. Incoming contacts and ongoing conversations do not
+count toward a new-contact allowance.
+
+Pro and Growth include **credits** for the [hosted AI agent](/imessage/ai-agent), which
 answers your numbers for you with no server: each text it sends uses one.
 A new account gets **500 free** on Pro and **1,000** on Growth, once (upgrading
 from Pro adds the difference), for the whole account: every number shares
 them, and they never expire. Need more?
-Buy a pack in the console (**Buy credits**): **1,000 for \$50** or
+Buy a pack in the console (**Buy credits**): **100 for \$10**, **1,000 for \$50** or
 **5,000 for \$200**, paid once, and they never expire. Credits also pay for
 [videos](/imessage/attachments#send-a-video): every video a number sends, from the
 API or the console, uses **1 per 3 MB** of the normalized file, rounded up
 (at least 1), per recipient. On an account with videos enabled, every video
 it receives uses the same rate on the file as received once it can be
-watched (free when fewer credits are left). Apart from
-videos, numbers your own server answers never use any. The money-back
-guarantee covers the subscription, not packs.
+watched (free when fewer credits are left). Text, photo and voice-message
+sends through your own server use no credits. Enabled [FaceTime
+Audio](/imessage/facetime-audio) calls also use credits at your account's calling
+rate. The money-back guarantee covers the subscription, not packs.
 
 You subscribe at the end of setup. Until the subscription is active, the
 messaging API answers `402`. Cancel any time from the Billing card.
 
-## Getting your number
+The account owner can choose **Pause at period end** in **Settings → Billing**
+for an active, automatically billed subscription. Its numbers keep working
+until the date shown. At that point service and renewal charges pause, and
+the numbers stay assigned to the account. Separately billed numbers continue
+on their own terms. You can undo a scheduled pause before it starts. Resuming
+after it starts charges for a new billing period and restores service once
+payment succeeds.
+
+## Getting your number {#getting-your-number}
 
 1. Open [portal.zerosettle.io/imessage](https://portal.zerosettle.io/imessage)
    and press **Get started** (Pro), or open your Growth link and press
@@ -79,7 +101,8 @@ messaging API answers `402`. Cancel any time from the Billing card.
    Numbers that are not paid for within 30 minutes are released.
 
 ZeroSettle shows your API token in the console. You can mint a new one at
-any time; minting again revokes nothing, revoking revokes all.
+any time without revoking existing tokens. **Revoke all** revokes your keys;
+for the account owner, it also revokes keys the team's members made for the account.
 
 <Tip>
 
@@ -98,33 +121,40 @@ For testing before anyone has texted you, the operator can push a simulated
 inbound message, tapback, or typing event to your line; it reaches your
 webhook and the live stream exactly like a real one.
 
-## More than one number
+## More than one number {#more-than-one-number}
 
-An account can [add more than one iMessage number](/imessage/your-imessage-number#add-a-line). Each one is a
+An account can have more than one iMessage number: a Growth invite can include
+several, and eligible accounts on any plan can
+[add more](/imessage/your-imessage-number#add-a-line). Each one is a
 *line*. Your API key, requests, webhook and live stream stay exactly the
 same; the lines work as one:
 
 - **Each line has a stable id.** `line_id` (`ln_` and 16 hex characters)
   names a line for as long as it is on your account. Its number can change:
-  if ZeroSettle has to replace the number behind a line (one that fails or
-  is flagged), the line keeps its `line_id`, conversations, message ids,
+  if ZeroSettle replaces the number behind a line, the line keeps its `line_id`, conversations, message ids,
   name and photo, and STOPs, and only its number (`line`) changes. **Store
   `line_id`; show `line`.**
 - **Every item says which line it is on.** Messages, conversations, opt-outs,
   typing events, stream events and webhook payloads carry `line` (the E.164
   number it was sent from or received on) and `line_id`. An account with one
-  number never gets either field.
+  number normally omits these fields. [Recycling assignments](/imessage/your-imessage-number#delayed-webhooks-across-assignments)
+  also include them on live webhooks and message records.
 - **The server picks the line for each send, unless you name it.**
-  `POST /api/imessage/send` takes the same `{to, text}` as always. A contact
-  you already have a conversation with is always messaged from the line that
-  conversation is on, so each person hears from one number only. A new
-  contact goes to the line with the most room left today. To choose the line
-  yourself, pass `line_id` (see *Choosing the line* below).
-- **New contacts are counted per line.** On Growth, daily capacity is allocated
-  across the account's numbers and resets at 3 AM Eastern. In `GET /api/imessage/line`,
-  `usage.new_contacts` shows totals for the account. `lines` lists each line
-  (`id`, `number`, `group_id`) with its own usage, primary first. This example
-  shows a Growth account with three numbers.
+  `POST /api/imessage/send` takes the same `{to, text}` as always. The server
+  first considers the line with the newest message involving that contact.
+  An established conversation stays there. If the contact is new on that
+  line (including a thread with only failed sends), the server chooses a
+  line that can accept new contacts, preferring
+  an existing failed-send thread, then an online line, then the most room
+  left today. To choose the line yourself, pass `line_id` (see *Choosing the
+  line* below).
+- <a id="new-contact-limits" />
+
+  **New contacts are counted per line.** For outbound plans, daily limits
+  reset at 3 AM Eastern. Read `usage.new_contacts` in `GET /api/imessage/line`
+  for the account total. `lines` lists each line (`id`, `number`, `group_id`)
+  with its own usage, primary first. This example shows an account with a
+  daily allowance of 150:
 
   ```json
   {"handle": "+18055550100", "usage": {"new_contacts": {"used": 38, "limit": 150, "period": "day", "resets_at": "…"}, …},
@@ -154,7 +184,7 @@ same; the lines work as one:
   group's) photo. Each contact is shown the card of the line their
   conversation is on. `404 unknown_group` when the group is not one of yours.
 
-### Choosing the line
+### Choosing the line {#choosing-the-line}
 
 When you run something different on each line (an agent, a brand) and the
 same person texts more than one of them, reply on the line they texted: copy
@@ -171,9 +201,9 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
   other route that takes a line. `line` (the number) works in the same
   places, but it changes if the line's number does; if you pass both, they
   must name the same line. Leaving them out (or `null`) keeps the automatic
-  choice above. An account with one number has no `line_id` in what it
-  receives, so code that copies `message.line_id` into the reply works on
-  both.
+  choice above. A normal single-number account omits `line_id`; a
+  recycling assignment includes it. Copying `message.line_id` into a reply
+  works in either case. For recycling, preserve the ID on queued replies.
 - **What it does.** The call acts on exactly that line and never another:
   a send goes out from it; typing shows in its conversation with `to`; a
   share sends its own name and photo, from it. A conversation is one contact
@@ -197,13 +227,28 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
 Every answer says which line acted, named or routed: `record.line_id` on a
 send, `line_id` on typing and share answers (each next to its `line`).
 
-## Add a line
+## Add a line {#add-a-line}
 
 Add numbers to your account from code: the same purchase as **Add number**
-in the console, on any plan with a card subscription (Pro included). The quote
-shows what you'll pay today and how the purchase changes your monthly bill.
-You can buy up to 5 lines per request. Only the account owner's key can buy
-lines. A team member's key can request a quote.
+in the console, on an eligible account with an active card subscription
+(Pro included). For plans with outbound capacity, each line has its own daily
+new-contact allowance, shown in `GET /api/imessage/line`.
+
+- **New Pro lines:** \$49 each buys a full month on a separate subscription,
+  with that line's own renewal date. There is no initial proration and no
+  discount code for these new lines. Existing numbers keep their terms.
+- **Growth and Enterprise lines on the account subscription:** the account's
+  per-number price is added to its existing subscription. Today's charge
+  is prorated through its next renewal and charged to the card on file.
+- **Independent billing on select Enterprise accounts:** \$49 per additional
+  line buys a full month upfront. Each line renews at \$49/month on its own
+  date.
+
+Up to 5 lines per purchase. The account owner and team members can check
+inventory and request quotes. Only the owner's key can buy.
+
+Before accepting a new subscription, check how many numbers your account can add.
+See [Phone number inventory](/imessage/phone-number-inventory).
 
 **Choose the sender.** The name and photo people see belong to a line
 group (see *A name and photo per line group* above). A new line either
@@ -213,58 +258,62 @@ shares a sender you have or starts a new one:
 |---|---|
 | `{}` | The same as your primary number. |
 | `{"group_id": "lg_…"}` | The same as that line group (a `group_id` from `lines` in `GET /api/imessage/line`). |
-| `{"new_group": true}` | A new sender: a line group of its own, shown as "Example App" with a placeholder photo until you set one. |
+| `{"new_group": true}` | A new sender managed by the hosted AI agent, shown as "Example App" with a placeholder photo until you set one. |
 
-Add `"count": 3` to add several at once (all with that one sender) and
-`"code": "…"` for a discount code.
+Add `"count": 3` to add several at once (all with that one sender). A
+`"code": "…"` discount applies only where the quote permits it.
 
 See the price first (charges nothing):
 
-```http
+```
 GET /api/imessage/lines/quote?count=1
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/imessage/lines/quote?count=1"
 ```
 
-```json Response
-{"plan": "pro", "count": 1, "monthly_cents": 5000, "today_cents": 3181,
- "renews_at": "2026-11-02T09:15:00+00:00", "discount": null, "available": true, "free": 5}
+```json
+{"plan": "pro", "count": 1, "monthly_cents": 4900, "today_cents": 4900,
+ "renews_at": "2026-12-22T09:15:00+00:00", "discount": null,
+ "billing_cycle": "per_line", "independent_billing": true,
+ "available": true, "free": 5}
 ```
 
-</CodeGroup>
-
 `monthly_cents` is each line's monthly price and `today_cents` what the card
-is charged now for all of them. `available` is `false` when fewer than
-`count` numbers are free right now (`free` says how many could be added at
-once). Add `&code=…` to price a discount code. While an earlier purchase is
-waiting on payment, the answer is `{"pending": true, "action_url": "…"}`.
+is charged now for all of them. When `billing_cycle` is `"per_line"`,
+`renews_at` estimates the new line's renewal date. The created subscription
+supplies the exact date.
+`available` is `false` when fewer than `count` numbers are free right now
+(`free` says how many could be added at once, up to 5). On a quote that supports
+discounts, add `&code=…` to price a discount code. Independently billed
+lines return `400 invalid_code` for a discount code. While an earlier
+purchase is waiting on payment, the answer is `{"pending": true, "action_url": "…"}`.
+A pending response with `"action_url": null` means payment was received and
+activation is waiting for an eligible phone. Repeat the original purchase request
+with the same `Idempotency-Key` to retrieve the lines once they activate.
 
 Then add it:
 
-```http
+```
 POST /api/imessage/lines
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -H "Idempotency-Key: $(uuidgen)" \
   -d '{"new_group": true}' $BASE/api/imessage/lines
 ```
 
-```json Response
+```json
 {"ok": true, "lines": [{"id": "ln_8c41e07d92b3f615", "number": "+18055550111", "group_id": "lg_a73f18c0d94e2b65"}]}
 ```
 
-</CodeGroup>
-
-The lines are live when this returns. They use your API key, webhook and
-live stream as they are, and appear in `lines` of `GET /api/imessage/line`.
+The lines are live when this returns. They share your API key and live
+stream, and appear in `lines` of `GET /api/imessage/line`. Adding a number
+to an existing sender uses that sender's messaging settings. To have your
+own agent answer a new sender through your webhook, set `managed_by` to
+`"api"` with `PUT /api/imessage/agent?group=lg_…`.
 For a new sender, set its name and photo with
 `PUT /api/imessage/profile?group=lg_…` (see
 [Name and photo](/imessage/send-a-message#name-and-photo)).
@@ -289,9 +338,39 @@ For a new sender, set its name and photo with
   outside 1–5, or both `group_id` and `new_group`). `502 upstream_error`
   means the payment service couldn't be reached: retry with the same key.
 
-To remove a line, contact ZeroSettle.
+## Cancel an extra line {#cancel-an-extra-line}
 
-## Release a number for recycling
+Schedule an eligible extra line to stop renewing with the account owner's
+API key and the line's `id` from `GET /api/imessage/line`. The line stays
+active through its paid period, with no prorated credit or refund. Keep
+your primary line and the lines included in your plan.
+
+```bash
+LINE_ID=ln_8c41e07d92b3f615
+curl -s -X POST -H "Authorization: Bearer $TOKEN" \
+  "$BASE/api/imessage/lines/$LINE_ID/cancel"
+```
+
+```json
+{"ok": true, "number": "+18055550111",
+ "effective_at": "2026-12-22T09:15:00+00:00",
+ "removal_id": "pro_59416cf2-2667-4798-a4c2-a3e654452a19"}
+```
+
+`effective_at` is the line's own renewal date for independent billing,
+or the account subscription's renewal date for a line billed there.
+Repeat the request while the cancellation is scheduled to get the same
+`removal_id`.
+
+A team or line-scoped key receives `403 owner_only`. An unknown line or
+a line belonging to another account returns `404 unknown_line`. A primary
+line or another line ineligible for removal returns
+`409 remove_number_unavailable`.
+
+In the console, **Manage lines** also offers **Remove at renewal** and
+**Keep line**. Choose **Keep line** before renewal to undo the cancellation.
+
+## Release a number for recycling {#release-a-number-for-recycling}
 
 ZeroSettle can enable line recycling on your account. Use this API when your
 customer's paid access ends so their hold and ZeroSettle's hold start together.
@@ -302,17 +381,13 @@ Use an account owner's API key to list assignments, including on a
 single-number account. Each result has an assignment ID and its E.164 number.
 Release the account's other numbers before releasing its primary number.
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/imessage/recyclable-lines"
 ```
 
-```json Response
+```json
 {"lines":[{"id":"ln_46b28125680ff86a","number":"+18055559876"}]}
 ```
-
-</CodeGroup>
 
 Generate a new random secret for each release. Save it before making the
 request. Use it as the `Idempotency-Key` for this release and as the bearer
@@ -362,7 +437,48 @@ curl -s -H "Authorization: Bearer $RECEIPT" "$BASE/api/imessage/line-releases/$R
 If the account's primary number had a registered webhook at release,
 ZeroSettle sends it the signed [`line.ready` event](/imessage/webhooks-step-by-step#line-ready).
 The number can then be assigned again through the usual provisioning process.
-Its next assignment has an empty inbox and a fresh ID, shown as `line_id` in
-`GET /api/imessage/line` for that number. When someone sends a new message to
-the number after activation, it goes to the new assignment, even if the sender
-wrote it in an existing thread.
+Its next assignment has an empty inbox and a fresh ID, returned as `line_id`
+by `GET /api/imessage/line`, including for a single-number account.
+When someone sends a new message to the number after activation, it goes to
+the new assignment, even if the sender wrote it in an existing thread.
+
+### Delayed webhooks across assignments {#delayed-webhooks-across-assignments}
+
+**Use the event's `line_id` to identify the assignment.** With recycling
+enabled on an account, live message, typing and opt-out webhooks carry
+`line_id` and `line` even when the account has only one number, including
+before its first release. Recycled numbers keep these fields on their next
+assignment, even if the next account has not enabled recycling.
+
+The ID is captured when the event is created and stays the same on retries.
+Reassigning the same E.164 number creates a fresh ID, so a delayed event from
+assignment A still carries A's ID after the number belongs to B. Verify the
+usual signature; the assignment ID is part of the signed JSON body.
+
+Use your usual webhook receiver and registration. You do not need a separate
+URL or special signing-secret rotation for each assignment to distinguish
+old events. Normal webhook setup for a new account still applies.
+
+1. Save each active assignment's ID and your customer ID. For a single number,
+   `GET /api/imessage/line` returns `line_id`; the owner endpoint
+   `GET /api/imessage/recyclable-lines` lists assignments as `id`.
+2. Read `message.line_id`, `typing.line_id` or `contact.line_id`, depending on
+   the event. Ignore events whose assignment is no longer active. Mark the
+   old assignment inactive in your system before calling the release API.
+3. Keep that assignment ID on queued jobs and recheck it before acting. Pass
+   the same `line_id` when sending a reply so an old job cannot select a new
+   assignment automatically.
+
+The [`line.ready` event](/imessage/webhooks-step-by-step#line-ready) uses
+`release.line_id` and `release.id` to identify the released assignment. It
+reports that the number is available; it does not activate a new assignment.
+Keep the release's original signing secret for that notification or poll its
+status instead.
+
+Older queued events from before recycling was enabled or this behavior was
+deployed may lack `line_id`. Quarantine those unless your receiver already
+has a verified binding to the original assignment. Looking up the number's
+current owner cannot establish where an old event came from. Synthetic
+`test_webhook` probes have `message.test: true` and must not trigger replies.
+
+---

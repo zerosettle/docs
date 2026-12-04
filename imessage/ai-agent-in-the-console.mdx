@@ -9,7 +9,7 @@ webhook or model of your own. This page walks through the console at
 the API, MCP and every field, see
 [Managed by AI Agent](/imessage/ai-agent#managed-by-ai-agent-no-server).
 
-## What changes
+## What changes {#what-changes}
 
 Each sender (its name and photo, and every number that shares it) is
 **Managed by API** or **Managed by AI Agent**:
@@ -22,7 +22,7 @@ Each sender (its name and photo, and every number that shares it) is
 | Starting a conversation | send a message | the agent sends your first message |
 | Credits | none for texts | one for each text the agent sends |
 
-## Before you start
+## Before you start {#before-you-start}
 
 You need a paid number. Everything below happens in the console's
 **Messaging** tab.
@@ -43,19 +43,22 @@ everything below for you over MCP.
 
 </Tip>
 
-## Step 1: Switch to the AI agent
+## Step 1: Switch to the AI agent {#step-1-switch-to-the-ai-agent}
 
-AI replies start the moment you confirm the switch. Until then the agent's
-settings are shown greyed out and can't be edited.
+New signups and new independent senders already have **Managed by AI Agent**
+selected. Continue to step 2 to replace the example business context.
+If the selected sender uses **Managed by API**, follow these steps to
+turn on hosted replies.
 
-1. Under **Who answers**, click **Managed by AI Agent**. The settings appear
-   below, greyed out; your server still answers.
+1. Under **Who answers**, click **Managed by AI Agent**. You can use
+   **Credits** in this preview. Your server still answers until you
+   confirm the switch.
 2. Click **Switch to AI agent**.
-3. Read the confirmation (it says how many free credits you get) and click
-   **Switch**.
+3. Confirm that the hosted AI agent should answer incoming messages
+   for this sender.
 
-From then on your webhook isn't called and the console's composer is off
-until you switch back.
+The hosted agent now handles incoming messages. You can still reply in
+the console. Switch back to **Managed by API** to resume webhook delivery.
 
 <Warning>
 
@@ -66,7 +69,7 @@ step 2 right away, or set everything up first with the Vibe code prompt.
 
 </Warning>
 
-## Step 2: Tell the agent about your business
+## Step 2: Tell the agent about your business {#step-2-tell-the-agent-about-your-business}
 
 The agent knows only what you write in **Business Context**, and never
 makes up facts it doesn't give. Replace the example with your business and
@@ -110,7 +113,7 @@ click it.
 | Personality | Bubbly salesperson, Zoomer, Super casual, Friend, Professional, or Make your own | Friend |
 | Response time | Instant, Human-like (5 to 10 min), Busy (30 to 60 min), Don't Reply (first message only) | Instant |
 
-## Step 3: Test it from your phone
+## Step 3: Test it from your phone {#step-3-test-it-from-your-phone}
 
 1. Set **Response time** to **Instant** while you test.
 2. In Messages, text your number with a question a real customer would ask, such as a price or your hours.
@@ -123,7 +126,7 @@ click it.
 
 When you're happy, set **Response time** to the speed you want.
 
-## Optional settings
+## Optional settings {#optional-settings}
 
 The agent works with a business context alone. These boxes, further down
 the Messaging tab, let it do more.
@@ -140,9 +143,9 @@ MCP tools that only look things up start on. Ones that can change
 something start off: anyone who texts your number can ask the agent to use
 them, so turn those on only when that's safe.
 
-## Start a conversation
+## Start a conversation {#start-a-conversation}
 
-The agent answers people who text you first on Pro and Growth. On Growth, use the
+The agent answers whoever texts you. To have it text someone first, use the
 **Start a conversation** box: enter their phone number, and their name if
 you know it (the agent uses it), then click **Start**. It sends your first
 message, or writes its own opener, and answers whatever they reply. Each
@@ -153,7 +156,7 @@ they've replied. It shows five; **Show all** opens the rest, and a row opens
 that conversation. From code it's `POST /api/imessage/agent/start` or MCP
 `start_conversation` ([details](/imessage/ai-agent#managed-by-ai-agent-no-server)).
 
-## Credits and limits
+## Credits and limits {#credits-and-limits}
 
 Each text the agent sends uses one credit. Free credits come once, when
 the account first uses them, and never expire.
@@ -161,18 +164,20 @@ the account first uses them, and never expire.
 | | Pro | Growth |
 |---|---|---|
 | Free credits (once) | 500 | 1,000 |
-| Conversations started per day | Inbound-only | 50 to start, with options up to 500 across the account |
+| Starting conversations | Inbound-only. Reply to people who text first. | Starts at 50 opted-in new contacts a day, with capacity up to 500. |
 
-- What's left shows in the top bar and in the **Credits** box on the
-  Profile tab. A banner appears when you're low and when you're out.
-- **Buy credits** adds 1,000 for \$50 or 5,000 for \$200.
+- In **Messaging**, select **Managed by AI Agent** under **Who answers**.
+  **Credits** shows the shared account balance and flags low or exhausted
+  credits. Choose **View usage** for details. A sender managed by API
+  can preview this section while its webhook continues to receive messages.
+- **Buy credits** adds 100 for \$10, 1,000 for \$50 or 5,000 for \$200.
 - People who text you first don't count as new contacts.
-- The agent honors STOP and sends at most 2 messages to someone who hasn't
-  replied.
+- The agent honors STOP and sends at most 2 message bursts to someone who hasn't
+  replied; messages within 5 minutes of a burst's first message count as one.
 
 More in [Credits](/imessage/ai-agent#credits).
 
-## Troubleshooting
+## Troubleshooting {#troubleshooting}
 
 To pause the agent, click **Managed by API** under **Who answers** and
 confirm **Switch to API**.
@@ -183,9 +188,10 @@ confirm **Switch to API**.
 | It talks about "Example App" | the example business context is still saved | replace it in **Business Context** and click **Save** |
 | It doesn't answer at all | out of credits, or the subscription isn't paid | **Buy credits**, or update your card under Settings → Billing |
 | It answers late | **Response time** isn't Instant | pick **Instant** under Personality |
-| It went quiet with one person | 60 replies to them today | it answers again after midnight UTC |
+| It went quiet with one person | the 60 model-call cap for that contact was reached | it answers again after midnight UTC (see Credits) |
 | It skipped a reply | they said something like "thanks!" after it wrapped up | nothing; that's on purpose |
 | It got a fact wrong or dodged a question | the fact isn't in your context or files | add it to **Business Context** or upload a file |
-| You can't type in the console | the sender is managed by the AI agent | switch to **Managed by API**, or send with the API |
 | Saving the business context fails | it's over 40,000 characters | shorten it, or move long lists into a file |
-| Starting a conversation hits a limit | Pro is inbound-only, or the Growth account is at its new-contact limit | On Pro, ask the contact to text you first or upgrade to Growth. On Growth, wait for the limit to reset. |
+| Starting a conversation hits a limit | the line or account is at its current allowance | check `error.retry_after_s` on Growth. To start conversations on Pro, upgrade to Growth. |
+
+---

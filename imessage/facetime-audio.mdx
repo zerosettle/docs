@@ -1,6 +1,5 @@
 ---
-title: FaceTime Audio
-description: "Place and answer FaceTime Audio calls from your ZeroSettle number."
+title: "FaceTime Audio"
 ---
 
 Place and answer FaceTime Audio calls from your ZeroSettle number. The person
@@ -14,10 +13,12 @@ example to run an AI voice agent (see
 > ZeroSettle enables FaceTime Audio by default for new subscriptions and
 > additional numbers as their phones come online with a compatible client.
 > `GET /api/imessage/line` includes `"facetime_audio": true` when the account
-> has access. A calling request for an account without access returns
-> `403 facetime_disabled`.
+> has access. Creating, joining and answering calls require it to be enabled
+> (`403 facetime_disabled` otherwise). Ending an existing call and reading
+> call history remain available after disablement, with the same account
+> authentication and line ownership checks.
 
-## Integration prompt
+## Integration prompt {#integration-prompt}
 
 Paste into your coding agent in the repository of the web app that will place
 calls. For a server that handles the audio itself, follow
@@ -34,10 +35,10 @@ Configuration (server-side secrets only): CALLS_BASE_URL=https://portal.zerosett
 4. Events. Run one event consumer on our server: GET /v1/events?after=<cursor> on an interval (or the /v1/events/stream WebSocket). Persist the cursor after processing and deduplicate by event id. Record call.ended outcomes. For inbound calls, the browser polls GET /v1/calls?line_id=<line> through the proxy every 1–2 seconds (or gets the call id from our own push channel on call.incoming), picks a call with direction "inbound", status "ringing" and can_control true, and shows an Answer button that calls answer({id}).
 5. Errors. Handle both error shapes ({"error":{"code","message"}} and {"detail": ...}). Retry line_not_ready and gateway_media_not_ready after a short wait; never retry facetime_disabled or recipient_opted_out.
 
-There are no call webhooks. Use the one ZeroSettle API key for every request; a call can be ended only with the X-Client-Session that controls it. Add tests against a mocked calling API for dial, answer, end, a busy line, and an event replay. Place real test calls only to numbers whose owners agreed.
+There are no call webhooks. Use the one ZeroSettle API key for every request; a claimed call can be ended only with the X-Client-Session that controls it. Add tests against a mocked calling API for dial, answer, end, a busy line, and an event replay. Place real test calls only to numbers whose owners agreed.
 ```
 
-## What works today
+## What works today {#what-works-today}
 
 - **Person-to-person calls.** An outbound call rings the destination as a
   normal FaceTime Audio call from your line's number. An incoming FaceTime
@@ -67,7 +68,7 @@ answered and appear in call history.
 One line carries one call at a time, and a call ends automatically after 4
 hours (`maximum_call_duration`).
 
-## Base URL and authentication
+## Base URL and authentication {#base-url-and-authentication}
 
 ```text
 CALLS_BASE_URL=https://portal.zerosettle.io/calling
@@ -84,48 +85,56 @@ X-Client-Session: <a stable ID for this worker or browser tab>
 
 `X-Client-Session` is 1–128 ASCII characters with no spaces (codes 33–126).
 It decides who controls a call: the session that creates or claims a call is
-its only controller, so send the same value for every request about one call,
-including a reconnect and `/end`. A request about that call from any other
-session answers `409 call_owned`, so a server that needs to end a call a
-browser placed must record that browser's session and send it, or create the
-call itself and hand its session to the browser. Without the header the
-session is `api`, and every caller that omits it shares that one controller.
+its only controller, so send the same value for media and call-control requests,
+including a reconnect and `/end`. Other authorized sessions can read the call,
+with `can_control: false`, but cannot control it (`409 call_owned`). A server
+that needs to end a call a browser placed must record that browser's session
+and send it, or create the call itself and hand its session to the browser.
+Without the header the session is `api`; callers authenticated as the same
+API-key holder that omit it share that controller.
 Use one API key for everything about a call: a call created with one team
 member's key cannot be controlled with another's.
 
+An unclaimed incoming call can be declined by any authorized session with
+`POST /end`. Claim it through `/media-session` before answering.
+
 Your key is the whole account: there is no account header and no key scope to
 choose. The key needs the account's active subscription (`402` otherwise) and
-FaceTime Audio turned on (`403 facetime_disabled` otherwise).
+FaceTime Audio turned on (`403 facetime_disabled` otherwise), except for
+ending an existing call or reading call history after disablement.
 
-Calls are paid in your account's credits: $0.02 per answered minute, or one
-credit for every 150 answered seconds, inbound and outbound. Unanswered calls
+Calls are paid in your account's credits. The standard rate is \$0.02 per
+answered minute, or one credit for every 150 answered seconds, inbound and
+outbound; an account-specific rate set by ZeroSettle overrides it. Unanswered calls
 are free, and no call is rounded up; part of a credit carries over to the next
-call. The console's credits sheet shows FaceTime Audio as its own line item
-with your rate. Starting a call needs at least one credit (`402
-ai_credits_exhausted` otherwise); a call in progress is never cut for credits.
+call. In the console's **Messaging** tab, select **Managed by AI Agent**,
+then **View usage** under **Credits** to see FaceTime Audio usage and
+your rate. If your own agent handles messages, it keeps answering while
+you view usage.
+Once call billing starts, starting a call needs at least one
+credit (`402 ai_credits_exhausted` otherwise); a call in progress is never cut
+for credits. Only calls answered at or after the billing start are charged.
 
 JSON bodies use `Content-Type: application/json`. Lists answer
 `{"data": [...]}`; call actions answer the call object. There is no OpenAPI
 document; this page is the contract.
 
-## Lines
+## Lines {#lines}
 
-```http
+```
 GET /v1/lines
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s "$CALLS_BASE_URL/v1/lines" \
   -H "Authorization: Bearer $ZEROSETTLE_API_KEY" \
   -H "X-Client-Session: $CLIENT_SESSION"
 ```
 
-```json Response
+```json
 {"data": [{
-  "id": "ab12cd34ef56",
-  "name": "ab12cd34ef56",
+  "id": "ln_ab12cd34ef56",
+  "name": "+18055550100",
   "number": "+18055550100",
   "readiness": "ready",
   "active_call_id": null,
@@ -136,12 +145,12 @@ curl -s "$CALLS_BASE_URL/v1/lines" \
 }]}
 ```
 
-</CodeGroup>
-
 Only the account's numbers that ZeroSettle set up for calling appear. `number`
 is the line's own number (the one people text and call). `id` is the calling
-line ID: pass it as `line_id`. It is not the iMessage API's `ln_` ID or the
-line's number. `capabilities.email_destinations` is `true` when the line
+line ID: pass it as `line_id`. It matches the iMessage API's public `ln_` ID
+when available; the line's E.164 number is also accepted. Internal fleet
+nicknames are private. `name` is the line's number.
+`capabilities.email_destinations` is `true` when the line
 supports outbound email destinations. Treat a missing value as false; the
 other capability fields are diagnostic details.
 
@@ -159,12 +168,12 @@ other capability fields are diagnostic details.
 `controller_id` your `X-Client-Session` maps to. Its other fields are
 informational.
 
-## The call object
+## The call object {#the-call-object}
 
 ```json
 {
   "id": "call_6f1c…",
-  "line_id": "ab12cd34ef56",
+  "line_id": "ln_ab12cd34ef56",
   "to": "+14155550123",
   "from": "+18055550100",
   "direction": "outbound",
@@ -186,29 +195,45 @@ For an inbound call `from` is the caller and `to` is your line's number.
 session has claimed it yet. `native_call_id` is an opaque ID for the FaceTime
 call itself.
 
-`status` moves `preparing → dialing → ringing → active → ending → ended`. An
-incoming call starts at `ringing`. `answered_at` is set when the call
-connects. A call that ends carries a `reason`. `reason` can be set before the
-call ends (for example `reconciliation_required` while the line confirms the
-call's state); the call has ended only when `status` is `ended`.
+An outbound call starts in `preparing`. Once started, it can connect or end
+directly from `dialing`. You may see `ringing` if the line reports that stage.
+Before dialing between two North American Numbering Plan (`+1`) numbers, a
+supported line checks whether FaceTime offers a direct Audio call for the exact
+number. An invite-only result ends the call during preparation. An available or
+inconclusive result proceeds to dial. If the screen is locked, busy, or uses an
+unrecognized layout, the check is inconclusive. Availability at that moment
+does not predict whether someone will answer.
+
+Allow 45 seconds for the `/start` HTTP response in your client and proxy.
+The response can already be `ended` when FaceTime offers only an invitation.
+
+An incoming call starts in `ringing`. A connected call becomes `active` and
+has an `answered_at` timestamp.
+
+Every ended call has `media_status: "unavailable"`, including a completed call.
+Use `reason` to understand why it ended. A reason can also appear before the
+call ends, for example `reconciliation_required` while the line confirms the
+call's state. Treat `status: "ended"` as final.
 
 | `reason` | Meaning |
 | --- | --- |
 | `completed` | The call connected and then ended. |
 | `cancelled` | Ended by `POST /end` before it connected. |
 | `no_answer` | Rang without being answered. |
-| `call_not_connected` | Dialed, but there is no evidence the other side rang. |
+| `facetime_recipient_unavailable` | Before dialing, FaceTime offered only an invitation for that exact number. The call ended without dialing or sending an invitation. |
+| `call_not_connected` | The outbound attempt ended before the line reported ringing or an answer. This reason alone does not establish the recipient's FaceTime registration. |
+| `answer_timeout` | ZeroSettle requests a hangup if the call is still unanswered 60 seconds after the line picks up the dial request. |
 | `preparation_expired` | Created but not started within 120 seconds. |
 | `start_expired` | Started, but the line did not pick up the request within 30 seconds. |
 | `controller_disconnected` | The controlling session's audio (browser or server) was gone from the room for about 15 seconds. |
-| `native_media_stalled` | The call's audio stopped flowing for about 5 seconds. |
+| `native_media_stalled` | The line's audio remained unhealthy for about 5 seconds. |
 | `maximum_call_duration` | The call reached the 4-hour limit. |
 
 Other reasons can appear (for example `native_media_failed` or
 `credential_revoked`); treat an unknown reason on an `ended` call as a call
 that ended.
 
-## Place a call
+## Place a call {#place-a-call}
 
 1. Pick a line with `readiness: "ready"` and save an idempotency key for this
    attempt.
@@ -220,12 +245,12 @@ that ended.
 4. Wait for the line's audio: poll `GET /v1/lines` until your line shows
    `active_call_id` equal to this call and `media_status: "ready"`. This
    usually takes a few seconds; the SDK waits up to 25.
-5. Dial with `POST /v1/calls/{id}/start`, then watch the call
-   (`GET /v1/calls/{id}` or events) through `ringing` to `active`.
+5. Dial with `POST /v1/calls/{id}/start`, then watch `GET /v1/calls/{id}`
+   or events for an answer (`active`) or the final outcome (`ended`).
 
 `BrowserCall.dial()` in the SDK runs steps 2–5 for you.
 
-```http
+```
 POST /v1/calls
 ```
 
@@ -235,7 +260,7 @@ curl -s -X POST "$CALLS_BASE_URL/v1/calls" \
   -H "X-Client-Session: $CLIENT_SESSION" \
   -H "Idempotency-Key: $ATTEMPT_KEY" \
   -H 'Content-Type: application/json' \
-  --data '{"line_id":"ab12cd34ef56","to":"+14155550123"}'
+  --data '{"line_id":"ln_ab12cd34ef56","to":"+14155550123"}'
 ```
 
 The answer is `202` with the call in `preparing`. `to` is an E.164 phone
@@ -248,14 +273,19 @@ body is `409 idempotency_conflict`. If the response is lost, retry with the
 same key; never create a second call for the same attempt. A call left in
 `preparing` ends after 120 seconds (`preparation_expired`).
 
-```http
+```
 POST /v1/calls/{id}/start
 ```
 
 The answer is `202` with the call in `dialing`. The body can be empty (`{}`),
 and repeating the request is safe.
 
-## Answer a call
+When the outbound answer deadline expires, the call enters `ending` with
+`reason: "answer_timeout"`. The line stays reserved until it confirms hangup.
+If the line reports an answer before it picks up the hangup request, the
+connected call continues.
+
+## Answer a call {#answer-a-call}
 
 1. Learn of the call: a `call.incoming` event, or an inbound call with
    `status: "ringing"` in `GET /v1/calls`.
@@ -267,7 +297,7 @@ and repeating the request is safe.
 
 `BrowserCall.answer(call)` runs steps 2–4.
 
-```http
+```
 POST /v1/calls/{id}/answer
 ```
 
@@ -275,9 +305,9 @@ The answer is `202`. The call becomes `active` when it connects. If the caller
 hung up first you get `409 call_not_ringing` or `call_ended`. An unanswered
 incoming call ends with `no_answer`.
 
-## End a call
+## End a call {#end-a-call}
 
-```http
+```
 POST /v1/calls/{id}/end
 ```
 
@@ -289,7 +319,7 @@ free. To hang up on purpose, always call `/end`.
 Once a call is live, the browser or server that controls it must stay in the
 call's room with its microphone track published (muted is fine). If its audio is
 gone for about 15 seconds the line hangs up (`controller_disconnected`), and
-if the audio stops flowing for about 5 seconds it hangs up
+if the line's audio remains unhealthy for about 5 seconds it hangs up
 (`native_media_stalled`). To survive a reload or a dropped connection, rejoin
 within that window by requesting a new media session with the same
 `X-Client-Session` (`BrowserCall.connect(call)` does this in a browser).
@@ -297,9 +327,9 @@ within that window by requesting a new media session with the same
 `GET /v1/calls?line_id=…&limit=…` (limit 1–200, default 50) lists recent calls
 newest first, inbound included. `GET /v1/calls/{id}` reads one.
 
-## Media session
+## Media session {#media-session}
 
-```http
+```
 POST /v1/calls/{id}/media-session
 ```
 
@@ -310,24 +340,31 @@ POST /v1/calls/{id}/media-session
   "expires_at": 1793635500,
   "room": "ft-call_6f1c…-1a2b3c4d5e6f",
   "identity": "controller:call_6f1c…:ctl_…",
-  "gateway_identity": "gateway:ab12cd34ef56"
+  "gateway_identity": "gateway:call_6f1c…"
 }
 ```
 
-Each call has one audio room, a LiveKit room: a browser joins it with the
+Each call's current controller has a LiveKit audio room: a browser joins it with the
 ZeroSettle calls SDK, a server with a LiveKit realtime SDK (see
 [Server-side audio](/imessage/facetime-audio#server-side-audio)). `url` and `token`
-join it as `identity`; connect within 5 minutes of the request (`expires_at`),
-and the token may publish only a microphone track. `gateway_identity` is the line's own participant: subscribe to its audio
+join it as `identity`; tokens expire after 5 minutes (`expires_at`), but the
+preparation and incoming-claim deadlines still apply. The token restricts
+published track sources to `microphone`. `gateway_identity` is the line's own participant: subscribe to its audio
 and accept audio from no other participant. Ask again with the same
 `X-Client-Session` to rejoin the same room after a disconnect, within the 15
 seconds described in [End a call](/imessage/facetime-audio#end-a-call).
 
-`/start` and `/answer` check the room first: `409 browser_media_not_ready`
-until your microphone track is published (muted counts), and
-`409 gateway_media_not_ready` until the line's audio has joined.
+`/start` and `/answer` briefly recheck the room while microphone publications
+become visible. Outbound `/start` checks the room again after a slow recipient
+lookup. Keep the SDK, microphone track and authorized call-status polling
+running while you await the response. If you receive `409 browser_media_not_ready`,
+read the existing call. While your session still controls the preparing outbound
+call (or the ringing inbound call), reconnect to its media session if needed,
+publish a microphone track (muted counts), then retry `/start` or `/answer`
+on that same call. `409 gateway_media_not_ready` means the line's microphone
+publication is still missing.
 
-## Server-side audio
+## Server-side audio {#server-side-audio}
 
 Your server can be your side of the call: it joins the call's media session
 itself, sends audio to the person you are calling and receives theirs. Use it
@@ -343,22 +380,24 @@ same protocol.
 
 **Audio format.** Send and receive 16-bit signed PCM, mono, 48 kHz, in 20 ms
 frames (960 samples, 1,920 bytes). Publish one audio track with source
-`microphone` (the token allows nothing else) and subscribe only to the
+`microphone` and subscribe only to audio tracks from the
 participant named `gateway_identity`. Ask the SDK for 48 kHz mono when you
 read that track: the SDK resamples for you, and a 16 or 24 kHz speech model
 needs resampling on your side.
 
 **Keep sending.** The line expects a frame from you at least every 2 seconds
 for the whole call: send silence between utterances, or mute the track
-(muted counts as present). If your frames stop for about 5 seconds the line
-hangs up (`native_media_stalled`); if your track or connection is gone for
+(muted counts as present). Frames older than 2 seconds make the media
+unhealthy; if the line's audio remains unhealthy for about 5 seconds it
+hangs up (`native_media_stalled`). If your track or connection is gone for
 about 15 seconds it hangs up (`controller_disconnected`).
 
 **Who controls the call.** The `X-Client-Session` your server sends when it
 creates a call (or requests the media session for an incoming one) is the
-call's only controller: the room identity is minted for it, and every other
-session gets `409 call_owned`, including a browser or another worker on the
-same API key. Use one session ID per call (for example `agent-<uuid>`) and
+call's controller: the room identity is minted for it, and another session's
+media or call-control request gets `409 call_owned`, including a browser or
+another worker on the same API key. Other authorized sessions can still read
+the call's state. Use one session ID per call (for example `agent-<uuid>`) and
 store it with the call ID. A worker that restarts mid-call rejoins by
 requesting a new media session with the same session ID within 15 seconds,
 and ends a call it lost with `POST /end` under that same ID.
@@ -475,7 +514,7 @@ class CallAgent:
         self.call = await self.request("POST", "/v1/calls", json={"line_id": line_id, "to": to},
                                        headers={"Idempotency-Key": "dial-" + uuid.uuid4().hex})
         await self.join(speak, hear)
-        self.call = await self.request("POST", f"/v1/calls/{self.call['id']}/start")
+        self.call = await self.request("POST", f"/v1/calls/{self.call['id']}/start", timeout=45)
         return self.call
 
     async def answer(self, call_id, speak, hear):
@@ -526,7 +565,7 @@ def hear(frame):
 async def main():
     agent = CallAgent()                  # save agent.session_id with the call
     try:
-        await agent.dial("ab12cd34ef56", "+14155550123", speak, hear)
+        await agent.dial("ln_ab12cd34ef56", "+14155550123", speak, hear)
         call = await agent.wait("active", timeout=90)
         if call["status"] == "active":
             await my_conversation_done()  # your agent decides when to hang up
@@ -538,7 +577,7 @@ async def main():
 asyncio.run(main())
 ```
 
-## ZeroSettle calls SDK
+## ZeroSettle calls SDK {#zerosettle-calls-sdk}
 
 The SDK is the browser module the console's call button uses:
 [zerosettle-calls.mjs](https://portal.zerosettle.io/assets/zerosettle-calls.mjs). It exports
@@ -577,7 +616,7 @@ enableAudioButton.onclick = () => call.enableAudio();
 
 callButton.onclick = async () => {
   try {
-    await call.dial({ lineId: "ab12cd34ef56", to: "+14155550123" });
+    await call.dial({ lineId: "ln_ab12cd34ef56", to: "+14155550123" });
   } catch (error) {
     showNotice(readableError(error));
   }
@@ -613,15 +652,26 @@ button that calls `enableAudio()`.
 | `connect(call)` / `reconnect(call)` | Rejoins a live call your session controls, for example after a reload. |
 | `cancel()` | Stops audio setup and ends the current call if your session controls it. |
 | `enableAudio()` | Unblocks speaker audio; call it from a click. |
-| `prepare({lineId, to, idempotencyKey?})` then `start()` | Splits `dial()` into create and start. |
+| `prepare({lineId, to, idempotencyKey?})`, `connect(preparedCall)`, then `start()` | Reserves the line, joins its audio, then waits for readiness and starts the call. |
 | `dispose()` | Leaves the room and stops the session. |
 
-The SDK accepts idempotency keys of 1–200 letters, digits, `_`, `.`, `:` and
-`-` (stricter than the API), and generates one when you omit it.
+`CallsClient.prepare()` and `BrowserCall.prepare()` accept idempotency keys
+of 1–200 letters, digits, `_`, `.`, `:` and `-` (stricter than the API).
+`BrowserCall.dial()` forwards a supplied key to the API; use the same
+characters for consistent behavior across methods. Each generates a key
+when you omit it.
 
-## Events
+To separate reservation from dialing, join the prepared call before starting:
 
-```http
+```js
+const preparedCall = await call.prepare({ lineId: "ln_ab12cd34ef56", to: "+14155550123" });
+await call.connect(preparedCall);
+await call.start();
+```
+
+## Events {#events}
+
+```
 GET /v1/events?after=<cursor>&limit=<1-500>
 ```
 
@@ -631,7 +681,7 @@ GET /v1/events?after=<cursor>&limit=<1-500>
   "sequence": 1042,
   "type": "call.incoming",
   "created_at": "2026-11-02T18:10:02Z",
-  "data": {"id": "call_…", "line_id": "ab12cd34ef56", "from": "+14155550123", "to": "+18055550100",
+  "data": {"id": "call_…", "line_id": "ln_ab12cd34ef56", "from": "+14155550123", "to": "+18055550100",
            "direction": "inbound", "status": "ringing", "media_status": "unavailable", "...": "..."}
 }], "cursor": 1042}
 ```
@@ -669,9 +719,9 @@ per client address (60 a minute): past that, or while the stream is not
 available, the handshake itself fails with no error message. Back off on any
 failed handshake or close, then reconnect from your saved cursor.
 
-## Call history
+## Call history {#call-history}
 
-```http
+```
 GET /api/imessage/calls
 ```
 
@@ -692,7 +742,7 @@ the call and URL-encode it, including `+` when it occurs in an address.
 }]}
 ```
 
-## Errors
+## Errors {#errors}
 
 Call-control errors answer:
 
@@ -712,7 +762,7 @@ shapes. The REST API has no rate limit and never answers `429`.
 | --- | --- |
 | `401` | The API key is missing, invalid or revoked. |
 | `402` | The subscription is not active; resubscribe in the console. |
-| `402 ai_credits_exhausted` | `POST /v1/calls` only: the account has no credits left. Buy credits in the console, then retry. |
+| `402 ai_credits_exhausted` | `POST /v1/calls` only. The account has no credits left. Follow the purchase link in the error message, then retry. |
 | `403` (no code) | The key's account has no ZeroSettle number. |
 | `403 facetime_disabled` | FaceTime Audio is not on for this account. Ask ZeroSettle. |
 | `403 recipient_opted_out` | The number texted STOP to your line. Do not call it. |
