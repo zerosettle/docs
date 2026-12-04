@@ -1,5 +1,6 @@
 ---
 title: "CRM integrations"
+tag: "POST"
 ---
 
 Use your ZeroSettle number from your CRM or automation tool. Each setup below
@@ -17,17 +18,17 @@ Using another CRM? Log messages from your [webhook](/imessage/webhooks-step-by-s
 and send with `POST /api/imessage/send`: the same events and rules these
 integrations use.
 
-## Close
+## Close {#close}
 
 Connect your [Close](https://close.com) organization and your iMessage number
 works from inside Close, both ways:
 
-- **Every message is logged.** Each text your numbers send or receive (from
+- **Direct conversations are logged.** Each text your numbers send or receive (from
   the API, the console, the AI agent, or a reply from the contact) shows up
   on the lead's timeline as an **iMessage** activity: the text, the
   direction, the status, their number and yours. It lands on the lead whose
   contact has that phone number. A number Close doesn't have yet gets a new
-  lead, unless you turn that off.
+  lead, unless you turn that off. Group-chat messages are not mirrored into Close.
 - **Send from Close.** On a lead, log an **iMessage** activity with a
   **Message** and leave **Status** empty. ZeroSettle sends it from your
   number and fills in Status (`Sent` or `Failed`, with the reason in
@@ -43,7 +44,7 @@ the reason; fix what it says and clear **Status** to send it again. If the
 line itself couldn't confirm a send, the Error says so: check the
 conversation before logging it again, since it may have gone out.
 
-### Connect
+### Connect {#connect}
 
 In the console, open **Settings → CRM → Close** and choose **Connect with
 Close**, or paste a Close API key (in Close: **Settings → Developer → API
@@ -55,20 +56,18 @@ Close organization connects to one ZeroSettle account; connecting it to a
 second one answers `409 close_org_taken`. Your server can do the same with
 its API key:
 
-```http
+```
 POST /api/imessage/integrations/close
 Content-Type: application/json
 {"api_key": "api_…"}
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"api_key":"api_…"}' $BASE/api/imessage/integrations/close
 ```
 
-```json Response
+```json
 {"connected": true, "oauth_available": true, "auth": "api_key",
  "organization": {"id": "orga_…", "name": "Acme"},
  "user": {"id": "user_…", "name": "Dana Admin"},
@@ -77,14 +76,12 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
  "last_error": null, "last_error_at": null}
 ```
 
-</CodeGroup>
-
 The key is never shown again. Connecting again (another key, or Close
 sign-in) replaces the connection and keeps the same activity type.
 
-### Settings and status
+### Settings and status {#settings-and-status}
 
-```http
+```
 GET /api/imessage/integrations/close
 ```
 
@@ -92,7 +89,7 @@ Returns the connection as above (with `pending`: messages waiting to be
 logged), or `{"connected": false, "oauth_available": …}`. `last_error` says
 what last went wrong talking to Close.
 
-```http
+```
 PATCH /api/imessage/integrations/close
 Content-Type: application/json
 {"line_id": "ln_…", "create_leads": false}
@@ -103,7 +100,7 @@ Content-Type: application/json
   API does.
 - `create_leads`: `false` logs only messages with numbers Close already has.
 
-```http
+```
 POST /api/imessage/integrations/close/check
 ```
 
@@ -111,7 +108,7 @@ Checks the connection and puts back anything missing in Close: the activity
 type, one of its fields, or the webhook (Close pauses a webhook after days of
 failed deliveries).
 
-```http
+```
 DELETE /api/imessage/integrations/close
 ```
 
@@ -121,7 +118,7 @@ revoked. What was already logged stays in Close. A Close organization stays
 connected to one ZeroSettle account until it disconnects, or until that
 account no longer has a paid number.
 
-### What lands in Close
+### What lands in Close {#what-lands-in-close}
 
 | Field | Logged message | Sent from Close |
 |---|---|---|
@@ -141,15 +138,17 @@ a text you sent from your own phone), with Direction `Incoming`, or from
 before you connected is kept as a record and never sent; neither is one
 still waiting to be sent when you disconnect.
 
-## HubSpot
+## HubSpot {#hubspot}
 
 Install the **ZeroSettle iMessage** app in your HubSpot account and your
 numbers work from inside HubSpot:
 
-- **Every message is logged** on the contact with that phone number as an
+- **Each received or successfully sent direct message is logged** on the contact with that phone number as an
   SMS communication (HubSpot has no iMessage type), with whether it was sent
   or received and on which of your numbers. A number HubSpot doesn't have yet
-  gets a new contact, unless you turn that off.
+  gets a new contact, unless you turn that off. Group-chat messages and failed
+  direct sends are not mirrored by the message sync. A send started from HubSpot
+  still reports its failure through the card, workflow or inbox that started it.
 - **Send from a contact.** The **iMessage** card on the contact record shows
   the conversation; type and send. Add the card to your contact record
   layout once (in HubSpot: a contact → **Customize record**).
@@ -168,7 +167,7 @@ numbers work from inside HubSpot:
 
 Sends from HubSpot follow the same rules as `POST /api/imessage/send`.
 
-### Connect
+### Connect {#connect-2}
 
 In the console, open **Settings → CRM → HubSpot** and choose **Connect with
 HubSpot**, then approve the app in HubSpot (a Super Admin, or someone with
@@ -177,7 +176,7 @@ account. To use the inbox, pick it under **HubSpot inbox** in the same
 panel, or in HubSpot go to **Settings → Inbox & Help Desk → Connect a
 channel → ZeroSettle iMessage**.
 
-```http
+```
 GET /api/imessage/integrations/hubspot
 ```
 
@@ -190,17 +189,17 @@ GET /api/imessage/integrations/hubspot
  "last_error": null, "pending": 0}
 ```
 
-```http
+```
 PATCH /api/imessage/integrations/hubspot
 Content-Type: application/json
 {"line_id": "ln_…", "create_contacts": false}
 ```
 
-```http
+```
 GET /api/imessage/integrations/hubspot/inboxes
 ```
 
-```http
+```
 PUT /api/imessage/integrations/hubspot/inbox
 Content-Type: application/json
 {"inbox_id": "77"}
@@ -208,14 +207,14 @@ Content-Type: application/json
 
 `{"inbox_id": null}` takes your numbers back out of the inbox.
 
-```http
+```
 DELETE /api/imessage/integrations/hubspot
 ```
 
 Disconnecting stops logging and sending, takes your numbers out of the
 inbox and revokes the app's access. What was logged stays in HubSpot.
 
-### Phone contacts in the console
+### Phone contacts in the console {#phone-contacts-in-the-console}
 
 After connecting, use **Contacts with phone numbers** in the HubSpot panel to search
 contacts and import selected ones into ZeroSettle. Importing keeps the
@@ -247,7 +246,7 @@ recipient before trying again. Sends use the same STOP, billing, managed
 agent, unanswered-message and number limits as the regular send API, and
 flow into the existing HubSpot message log.
 
-### HubSpot through MCP
+### HubSpot through MCP {#hubspot-through-mcp}
 
 Connect your MCP client to `https://portal.zerosettle.io/mcp?integrations=hubspot`
 using your existing ZeroSettle authentication. The dashboard has a
@@ -266,7 +265,7 @@ using your existing ZeroSettle authentication. The dashboard has a
 Customer API keys and team members operate on their effective account.
 The contact bridge and MCP connection handoff require customer credentials.
 
-## GoHighLevel and LeadConnector
+## GoHighLevel and LeadConnector {#gohighlevel-and-leadconnector}
 
 Use a **Custom Webhook** action to send messages from your ZeroSettle number
 in a GoHighLevel or LeadConnector workflow.
@@ -294,13 +293,12 @@ message appears in ZeroSettle before publishing the workflow.
 [HighLevel Custom Webhook guide](https://help.gohighlevel.com/support/solutions/articles/155000003305-workflow-action-custom-webhook).
 
 Read and reply to incoming messages in the ZeroSettle inbox. ZeroSettle
-attempts iMessage first. SMS fallback can deliver eligible plain text by SMS
-from the same number when iMessage is unavailable. [Send API](/imessage/send-a-message) ·
-[SMS fallback](/imessage/send-a-message#sms-fallback).
+attempts iMessage first. [SMS fallback](/imessage/send-a-message#sms-fallback) can deliver
+eligible plain text as SMS when iMessage is unavailable. See the [Send API](/imessage/send-a-message) for the request.
 
 The official ZeroSettle app for GoHighLevel is on the way.
 
-## Zapier
+## Zapier {#zapier}
 
 Use your iMessage number in [Zapier](https://zapier.com): start a Zap when a
 message comes in, and send iMessages from any Zap. In the console, open
@@ -336,7 +334,7 @@ gets one event as a JSON object: the message record (the same fields as a
 A reaction adds `reaction`, `target_id` and `target_guid`; a photo, video or
 voice message adds `image`, `video` or `audio`.
 
-### Zapier's hook endpoints
+### Zapier's hook endpoints {#zapier-s-hook-endpoints}
 
 The Zapier app uses these with your API key; you can use them too.
 
@@ -353,3 +351,4 @@ The Zapier app uses these with your API key; you can use them too.
 `reaction.received`. `target_url` must be an `https://hooks.zapier.com`
 URL (`422 invalid_target_url`), and an account holds up to 100 hooks
 (`429 too_many_hooks`). A hook whose URL answers `410` is removed.
+---

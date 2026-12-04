@@ -1,5 +1,6 @@
 ---
 title: "Live stream (SSE)"
+tag: "GET"
 ---
 
 A server-sent-events feed of everything happening on the line, for a browser
@@ -7,7 +8,7 @@ tab or dashboard that wants to watch in real time without hosting a webhook;
 the console at `/imessage` is built on it. EventSource cannot send headers,
 so mint a short-lived URL token first:
 
-```http
+```
 GET /api/imessage/stream-token
 ```
 
@@ -46,8 +47,9 @@ data: {"type":"ai_credits","ai_credits":{"left":0,"included_left":0,"purchased_l
 
 `message` carries the same `event` + `message` pair the webhook gets
 (`message.*` and `reaction.*`) — the console and your webhook are two
-subscribers to one stream. `delivery` reports each webhook attempt as it
-happens (retries included). `typing` is always on here (no opt-in needed) and
+subscribers to one stream. `delivery` reports the final delivery outcome once
+the webhook succeeds or exhausts its retries, with the total attempt count.
+`typing` is always on here (no opt-in needed) and
 covers both directions: `direction: "in"` is them typing (the
 `typing.started` / `typing.stopped` events), `direction: "out"` is your own
 `POST /api/imessage/typing` call, with `expires_at_ms`, so a second console
@@ -61,3 +63,5 @@ again with `"opted_out_at": null` when they text START (see
 hosted AI agent, or past credit spending or purchases) carries its
 [credits](/imessage/ai-agent#credits) when they run low, run out, or more
 are bought. The token lives 5 minutes; reconnect with a fresh one.
+
+---

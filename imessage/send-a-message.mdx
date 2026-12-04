@@ -1,24 +1,26 @@
 ---
 title: "Send a message"
+tag: "POST"
 ---
 
 One call sends a text from your line to a phone number or iMessage email and
-returns once the line accepts the message for sending. The line attempts
-iMessage first. [SMS fallback](/imessage/send-a-message#sms-fallback) can deliver
-eligible plain text as SMS from the same number when iMessage is unavailable.
-This endpoint also sends iMessage voice messages, photos, videos and polls.
+returns once the line accepts the message for sending. The line always attempts
+iMessage first. [SMS fallback](/imessage/send-a-message#sms-fallback) can deliver eligible
+plain text as SMS from the same number when iMessage is unavailable. This
+endpoint also sends iMessage voice messages, photos, videos and polls. On
+Pro, use it to reply to people who text your number first. Use
+[Growth](/imessage/your-imessage-number#pricing) to start conversations with opted-in
+contacts.
 
-Pro lets you reply to people who text you first. Use Growth to start
-conversations with opted-in new contacts. See [plans and upgrades](/imessage/your-imessage-number#pricing).
-
-```http
+```
 POST /api/imessage/send
 Content-Type: application/json
 {"to": "+18055559876", "text": "Hi from the line"}
 ```
 
 - `to`: a phone number **or an email address** (up to 128 characters).
-  SMS fallback supports phone numbers only. See [SMS fallback](/imessage/send-a-message#sms-fallback) for the retry rules.
+  SMS fallback supports phone numbers only. See [SMS fallback](/imessage/send-a-message#sms-fallback)
+  for the retry rules.
   - Phone number: include a country code and it is honoured — as a leading `+`
     (`+44…`), or an international dialing prefix (`00`/`011`). With no country
     code the US is assumed, so a bare 10-digit number (or `1` + 10 digits)
@@ -30,6 +32,8 @@ Content-Type: application/json
 - `text`: 1–4000 characters after trimming whitespace.
 - `image_b64` / `audio_b64` (optional): a photo or a voice message instead;
   see [Attachments](/imessage/attachments).
+- `attachments` accepts 2–10 ordered photos with an optional caption in `text`.
+  See [Send a photo stack](/imessage/attachments#send-a-photo-stack).
 - `video_id` / `video_b64` (optional): a video instead (1
   [credit](/imessage/ai-agent#credits) per 3 MB of the normalized file, rounded up,
   at least 1, per recipient); see
@@ -70,9 +74,8 @@ The call waits for the line to accept the send, normally 2–5 seconds
 and at most about 75 for a text (about 105 for a voice message or photo,
 which ZeroSettle converts first, and about 90 for a ready video; see
 [Send a video](/imessage/attachments#send-a-video) for a call that ends without an
-answer). `id` and `record` refer to the original send, which also arrives on
-the console's live stream and at your webhook as `message.sent`. Check message
-history for the eventual fallback transport. For 1:1 iMessages, use
+answer). `id` and `record` refer to your message, which also arrives on the
+console's live stream and at your webhook as `message.sent`. For 1:1 iMessages, use
 [Delivery receipts](/imessage/read-messages#delivery-receipts) to check what happened
 after the line accepted the send.
 
@@ -82,10 +85,10 @@ after the line accepted the send.
 |---|---|---|---|
 | 200 | `message_sent` | The line accepted the message for sending. For a direct text, check message history for later SMS fallback. | — |
 | 429 | `busy` | The line was busy with another request for the whole retry window (~12 s). Error code `line_busy`. | Retry after 2 s. Sends are serialized per line. |
-| 429 | — | The send would exceed the line's new-contact allowance. Error code `new_contact_limit`. | On Growth, wait `error.retry_after_s` before retrying. On Pro, ask the contact to text you first or [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade). |
+| 429 | — | Too many new contacts. Error code `new_contact_limit`. | Wait `error.retry_after_s`. Eligible Pro accounts can [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade) to start conversations. |
 | 403 | — | They texted STOP. Error code `recipient_opted_out`; nothing was sent or stored. | Don't retry. They can text START to opt back in. |
-| 403 | — | They have never replied, and you already sent them 2 messages. Error code `awaiting_reply`; nothing was sent or stored. | Wait for their first reply. |
-| 403 | — | A photo, video, voice message or poll to someone who has never replied to this number. Error code `attachment_before_reply`; nothing was sent or stored. | Send text until they reply. |
+| 403 | — | They have never replied, and you already sent them 2 message bursts (messages within 5 minutes of a burst's first message count as one). Error code `awaiting_reply`; nothing was sent or stored. | Wait for their first reply. |
+| 403 | — | A photo, video, voice message, contact card or poll to someone who has never replied to this number. Error code `attachment_before_reply`; nothing was sent or stored. | Send text until they reply. |
 | 402 | — | A video when the account has fewer [credits](/imessage/ai-agent#credits) left than it costs (1 per 3 MB). Error code `ai_credits_exhausted` (`error.needed` says how many); nothing was sent. | Buy more at `error.buy_url`. |
 | 409 | — | A poll from a line that requires an update to send polls. Error code `poll_unsupported`; nothing was sent or stored. | Send it as text, or try again after the update. |
 | 409 | — | A video when videos are disabled for the account, or the line requires an update to send videos. Error code `video_unsupported`; nothing was sent or stored. | Send a photo or a link, or contact ZeroSettle about availability or the update. |
@@ -101,11 +104,13 @@ after the line accepted the send.
 | 502 | `send_failed` | The line could not send it (e.g. a bad handle). `error.message` says why. | Fix the input. |
 | — | — | No JSON answer: your client timed out, the connection dropped, or a `5xx` page that isn't JSON came back (such as a gateway's `524`). The send may still have gone. | Inspect `GET /api/imessage/messages` before retrying a text, photo or voice message; repeating the call can send it again. For a video, the same call within 10 minutes returns `duplicate: true` if it already went, without sending or charging again (see [Send a video](/imessage/attachments#send-a-video)). |
 
-Every attempt, successful or not, is stored (`record.status` is `sent` or
-`failed`) so the console and `GET /api/imessage/messages` show exactly what
-your code did.
+Completed phone-send outcomes are stored (`record.status` is `sent` or
+`failed`) in the console and `GET /api/imessage/messages`. Validation,
+permission and other preflight refusals can return without a stored record,
+as the table above describes. An interrupted request can also end before
+its outcome is recorded; inspect history before retrying an uncertain send.
 
-## SMS fallback
+## SMS fallback {#sms-fallback}
 
 **Original sends always attempt iMessage.** The same
 `POST /api/imessage/send` request, bearer token and `to` / `text` fields are
@@ -122,9 +127,10 @@ never replayed. Use the same send request with `to` and `text`.
 Lines with carrier-message access can receive SMS from Android and other
 SMS-capable phones.
 
-Carrier fallback is paused while a line is marked **Failing sends**. Sends
-continue through iMessage, and eligible carrier retries wait until the line
-recovers.
+On Pro, SMS fallback pauses if the five most recent direct SMS sends on the
+line all have confirmed SMS delivery failures within the past seven days.
+An unsuccessful iMessage attempt to an Android or other SMS recipient does
+not count toward that pause. Pro lines are exempt from send-failure suspension.
 
 Fallback supports **one-to-one plain-text SMS to phone numbers**. Email
 destinations, photos, voice messages, videos, polls, effects, inline replies,
@@ -153,7 +159,7 @@ read it. Check history before retrying an uncertain send. The
 `GET /api/imessage/availability` endpoint checks only iMessage registration;
 its answer is not an SMS delivery result or an account-feature check.
 
-### Customer-controlled message content
+### Customer-controlled message content {#customer-controlled-message-content}
 
 ZeroSettle sends your supplied text without adding an opt-out footer or a
 separate automatic follow-up, including first contact and SMS fallback retries.
@@ -165,18 +171,18 @@ The existing customer-message limits and [STOP enforcement](/imessage/errors-lim
 apply to SMS too. See the [consent guidance](/imessage/errors-limits-and-compliance#compliance-you-need-consent)
 when designing your messaging flow.
 
-## Broadcast to many recipients
+## Broadcast to many recipients {#broadcast-to-many-recipients}
 
 To send the same message to a list of people, use `POST /api/imessage/broadcast`.
 Each recipient gets the message in **their own 1:1 conversation** — a
 broadcast never creates or uses a [group chat](/imessage/group-chats), and recipients
 never see each other. It is exactly a `POST
 /api/imessage/send` to each handle, so the body is the same (`text`, or
-`image_b64` / `media_id` / `audio_b64` for a photo or voice message, `video_id` for a
+`image_b64` / `media_id` / `audio_b64` for a photo or voice message, `attachments` for a photo stack, `video_id` for a
 video, and `line` / `line_id` to pick the number), with `to` a **list**
 instead of one handle.
 
-```http
+```
 POST /api/imessage/broadcast
 Content-Type: application/json
 {"to": ["+18055559876", "+13105550000", "jane@example.com"], "text": "Weekend sale: 20% off"}
@@ -185,14 +191,13 @@ Content-Type: application/json
 - `to`: 1–100 handles (phone numbers or emails, each as in `/send`). Duplicates
   are merged; order is kept.
 - Every per-send rule still applies **to each recipient**: a recipient who
-  texted STOP is skipped, the [new-contact caps](/imessage/errors-limits-and-compliance#limits)
+  texted STOP is skipped, the [new-contact caps](/imessage/your-imessage-number#new-contact-limits)
   count each new person, and the monthly allowance is spent per message. One
   blocked or failed recipient never stops the others.
 - **Pacing.** Broadcast sends from one number start at least **6 seconds
   apart** (10 a minute), including across calls. A broadcast to 100 recipients
   on one number takes about 10 minutes. A call reaches about nine recipients
-  per number when pacing is the only delay. The fixed gap helps protect the
-  number from being flagged by Apple. A recipient refused by a rule such as
+  per number when pacing is the only delay. A recipient refused by a rule such as
   STOP or a contact cap takes no slot. Pacing applies only to broadcast sends.
 - **A video** is converted once and reused for every recipient, and each
   recipient it is sent to uses its [credits](/imessage/ai-agent#credits), 1 per 3 MB
@@ -250,7 +255,7 @@ time) and returns a per-recipient breakdown:
 - Each attempted send produces a `message.sent` or `message.failed` webhook
   for its send result.
 
-## Links in a first message
+## Links in a first message {#links-in-a-first-message}
 
 Messages can suppress links and preview images from an unknown sender.
 The recipient controls this: adding your number to Contacts or using
@@ -285,7 +290,7 @@ message, for example:
              "message": "Messages may show your link as plain text."}}
 ```
 
-## Link previews
+## Link previews {#link-previews}
 
 Send an ordinary `text` message through `/api/imessage/send`; no extra preview
 parameter is required. For the most predictable layout, send the full
@@ -315,7 +320,7 @@ already-sent Apple preview cards visible without saving the sender, and the
 next API send displayed its title and image without tapping the link. Treat
 that as a verified example. Results vary with the recipient's settings.
 
-## Voice messages, photos and videos
+## Voice messages, photos and videos {#voice-messages-photos-and-videos}
 
 The same endpoint sends a **voice message** when you pass `audio_b64`
 instead of `text`, a **photo** when you pass `image_b64`, and a **video**
@@ -324,13 +329,13 @@ as an optional caption on a photo or a video). See
 [Attachments](/imessage/attachments) for the request shapes, the formats the line
 accepts, and what the recipient sees.
 
-## Polls
+## Polls {#polls}
 
 The same endpoint sends a Messages **poll** when you pass `poll` instead of
 `text`. Recipients on iOS 26 or later vote in it right in the conversation;
 on older iOS versions they see "Sent a poll" and can't vote.
 
-```http
+```
 POST /api/imessage/send
 Content-Type: application/json
 {"to": "+18055559876", "poll": {"question": "Which day works?", "options": ["Tue", "Wed", "Thu"]}}
@@ -386,12 +391,12 @@ carries the options with live results:
   votes on them as `poll.voted`.
 - Reactions work on a poll like on any message.
 
-## Replies
+## Replies {#replies}
 
 Pass `reply_to` with a text, a photo, a video or a poll to send it as an
 **inline reply**. Messages threads it under the original message.
 
-```http
+```
 POST /api/imessage/send
 Content-Type: application/json
 {"to": "+18055559876", "text": "Friday at 3 works.", "reply_to": 44}
@@ -430,13 +435,13 @@ send arrive the same way.
   stored on the line (it predates the line, or was deleted).
 - A message that is not a reply has no `reply_to` key at all.
 
-## Effects
+## Effects {#effects}
 
 Pass `effect` with a text, a photo or a video to send it the way **Send with
 effect** does in Messages (long-press the send arrow). `invisible_ink` hides the
 message under shimmering dots until they swipe over it.
 
-```http
+```
 POST /api/imessage/send
 Content-Type: application/json
 {"to": "+18055559876", "text": "Your code is 482913", "effect": "invisible_ink"}
@@ -479,7 +484,7 @@ and in webhooks (`message.received`, `message.sent`, `message.failed`).
 - A message without an effect (or with one this API doesn't name yet) has no
   `effect` key at all.
 
-## Chat backgrounds
+## Chat backgrounds {#chat-backgrounds}
 
 On iOS 26, either side of a conversation can set a background picture for
 it. When **they** set, change or remove the background of their conversation
@@ -579,7 +584,10 @@ conversation, STOP and line compatibility checks as REST.
 To remove it, send `{"to": "+18055559876", "remove": true}` instead. Pass
 exactly one of `image_b64`, `archive_b64`, `preset`, and `remove: true`. This requires an existing
 conversation with `to`; it cannot open a new one. The recipient must use an
-iMessage version that displays chat backgrounds.
+iMessage version that displays chat backgrounds. Shared backgrounds automatically
+skip SMS and RCS conversations, including after each text and when a group changes
+or removes its background. A skipped change creates no message-history entry.
+No setting or API option is required.
 
 Alternatively, Base64-encode a prebuilt transcript-background archive for
 `archive_b64` (at most 8 MiB before Base64 encoding). It contains a photo poster
@@ -601,14 +609,15 @@ Success confirms that the native transport accepted the change; it does
 not confirm that the recipient displayed the background.
 
 Errors retain the ordinary structured API shape: `409 background_unsupported`
-when the line requires an update, `409 no_conversation` without prior messages,
+when the line requires an update or the conversation cannot be verified as iMessage,
+`409 no_conversation` without prior messages,
 `403 recipient_opted_out` after STOP, `422 invalid_request` for a bad archive,
 and `502 background_failed` when the attempt fails. Busy and
 offline errors behave like sends.
 
-## Reactions (tapbacks)
+## Reactions (tapbacks) {#reactions-tapbacks}
 
-```http
+```
 POST /api/imessage/reactions
 Content-Type: application/json
 {"message_id": 44, "reaction": "love"}
@@ -628,29 +637,29 @@ record is a message row with `kind: "reaction"`:
 
 Reactions **they** send arrive the same way: `kind: "reaction"`, `direction: "in"`,
 `target_id` pointing at your message. `404 not_found` means there is no such
-message on this line, or the target is itself a reaction (you can only react
-to a bubble: `message`, `audio`, `image`, or `video`). `409 conflict` means the target
+message on this line, or the target is not a supported bubble (you can only react
+to a bubble: `message`, `audio`, `image`, `video`, or `poll`). `409 conflict` means the target
 has no iMessage GUID yet (a send that never went out).
 
-## Typing indicator
+## Typing indicator {#typing-indicator}
 
 Show the "…" bubble while you work on a reply: `POST /api/imessage/typing`.
 It is its own page — see [Typing indicators](/imessage/typing-indicators).
 
-## Group chats
+## Group chats {#group-chats}
 
 On every number, `POST /api/imessage/groups` starts an
 iMessage group and `chat_id` on a send goes into one. They have their own
 page — see [Group chats](/imessage/group-chats).
 
-## Name and photo
+## Name and photo {#name-and-photo}
 
 Messages lets a sender share a name and photo ("Share Name and Photo"); the other
-party sees **"&lt;name> shared a name and photo with you"** and can save it to your
-contact card, so your number shows up with your brand instead of a bare number.
-Set the profile once, then share it per conversation:
+party sees **"&lt;name> shared a name and photo with you"** and can save it to
+Contacts, so your number shows up with your brand instead of a bare number.
+Set the profile once:
 
-```http
+```
 PUT /api/imessage/profile
 Content-Type: application/json
 {"name": "ZeroSettle", "image_b64": "<base64 JPEG or PNG>"}
@@ -658,7 +667,7 @@ Content-Type: application/json
 
 `name` is your App/Brand Name (required, up to 64 characters) — the one name
 recipients see (it becomes the contact's first name; there is no last name).
-`image_b64` is a base64 **JPEG or PNG under 3 MB** (a `data:image/…;base64,`
+`image_b64` is a base64 **JPEG or PNG up to 3 MiB decoded** (a `data:image/…;base64,`
 prefix is tolerated); it is optional after the first call (the current photo
 is kept). Square images, 600 px or larger, look best. Anything else is `422
 invalid_request` with `error.fields` naming `name` or `image_b64`. ZeroSettle
@@ -672,22 +681,93 @@ seconds; the response has the same shape as a send, with status
 or `image/png`; `404` when there is none) — the console uses it for its
 preview.
 
-```http
+```
 POST /api/imessage/profile/share
 {"to": "+18055559876"}
 ```
 
-Once a profile is set, **every message you send shares it automatically** with
-that recipient (in the background, right after the message): on the first
-message of a conversation, and again on the next message after you change the
-name or photo, so existing contacts get the new card too. You normally never
-call this endpoint — it exists for re-sharing on demand and for conversations
-they started. Because the first message of a conversation always shares the
-current card, deleting a conversation (`DELETE /api/imessage/conversations/{handle}`,
-or from the console) and texting the number again presents the name and photo
-afresh — handy for testing a change. Status `profile_shared`. Pass
-`"force": true` to re-send the card to someone who already has it. `409
-no_profile` means the profile was never set. Sharing is iMessage-only and,
+On a line signed in to iCloud, **successful direct iMessage sends automatically try to
+share** the saved name and photo in the background: on the first message of a
+conversation, and on the next send after you change the saved profile. A
+failed background share is tried again after a later successful direct
+iMessage send; it does not fail the message send.
+
+Use this endpoint to share the profile on demand, including in conversations
+they started. Deleting a conversation (`DELETE /api/imessage/conversations/{handle}`,
+or from the console) makes the next successful direct iMessage send try to
+share the name and photo afresh. Status `profile_shared`. Pass
+`"force": true` to re-share the profile with someone who already has it.
+`409 no_profile` means the profile was never set. Sharing is iMessage-only and,
 like a reaction, counts toward nothing — it is not a new contact. With
 [more than one number](/imessage/your-imessage-number#choosing-the-line), add
-`"line_id"` to share that line's card from that line.
+`"line_id"` to share that line's name and photo from that line.
+
+On a line without iCloud, `PUT /api/imessage/profile` saves the name and photo
+for vCard attachments. The line profile reports `native_sharing: false` and
+`POST /api/imessage/profile/share` returns `409 profile_share_unavailable`.
+
+## Send a contact card {#send-a-contact-card}
+
+Send a saveable **vCard attachment** containing the sending line's saved
+App/Brand Name, photo and phone number. The recipient gets a contact card
+they can open and add to Contacts. This is a separate message from Apple's
+automatic **Share Name and Photo** above; it does not change your saved
+profile or automatically send a card after other messages.
+
+```
+POST /api/imessage/profile/contact-card
+Content-Type: application/json
+{"to": "+18055559876", "line_id": "ln_…"}
+```
+
+Use the same bearer token as the messaging API. `to` is required;
+`line_id` is optional and accepts your line's stable ID or phone number.
+Without it, normal conversation routing chooses the sender. The card always
+uses that sending line's actual number and saved name and photo, including
+the profile shared by its line group. Set the name and photo with
+`PUT /api/imessage/profile` first; unsaved console edits are not included.
+
+This sends one **direct iMessage**, on client **2.0.79+**. The recipient
+must have replied to that line before, and the normal STOP, subscription
+and message limits apply. There is no SMS, MMS or RCS fallback, group send,
+caption, inline reply or effect on a contact-card send. It uses no AI
+credits. Arbitrary uploaded contact cards and richer business fields are
+not accepted.
+
+The answer has the normal send shape, with `status: "message_sent"` on
+success. Its stored record has `kind: "contact"`, `text: "👤 <saved name>"`
+and a `contact` field only on contact-card records:
+
+```json
+{"url": "/api/imessage/messages/123/contact", "content_type": "text/vcard"}
+```
+
+Fetch that URL with your bearer to download the saved `.vcf` file. History,
+`message.sent` / `message.failed` webhooks and the live stream use the same
+record. The saved card retains the name, number and embedded photo from
+when it was sent, even after you edit the sender profile.
+
+Use a client HTTP timeout of at least 120 seconds; the phone operation alone
+can wait 105 seconds. Each POST is a new send; this endpoint has no
+idempotency key. A lost
+response, `phone_timeout` or another server error can leave the handoff
+unconfirmed. Check the conversation before sending another card; do not
+automatically retry those errors. `phone_offline` is a refusal before the
+handoff and can be retried when the line is online. A failed contact-card
+record means the send was not confirmed; it does not prove non-delivery.
+
+In the console, open a one-to-one conversation, choose **… → Send contact
+card**, review the saved name, photo and sending number, then press **Send**.
+An outgoing contact bubble's **View contact card** opens the saved card and
+offers **Download**. MCP tools do not send contact cards; use this REST
+endpoint from an integration.
+
+`409 contact_card_unsupported` means ZeroSettle needs to update the line's
+phone client;
+`409 no_profile` means its profile has not been saved;
+`409 contact_card_unavailable` means its saved name, photo or number cannot
+make a valid card (or the file exceeds 5 MiB). Other send errors retain
+their normal meanings. Incoming contact-card files are not yet preserved
+as rich contact records: the inbound file limitation below still applies.
+
+---

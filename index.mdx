@@ -1,242 +1,169 @@
 ---
-title: "Welcome to ZeroSettle"
-description: "Explore ZeroSettle’s billing SDK and API for mobile apps. Learn how to add web checkout, manage subscriptions and entitlements, and connect your Stripe account."
-icon: "hand-wave"
+title: "ZeroSettle iMessage API"
+sidebarTitle: "Overview"
 ---
 
-ZeroSettle is a subscription revenue platform for mobile apps. It replaces Apple and Google's in-app purchase systems with web checkout — and goes beyond payments to handle the full subscription lifecycle: entitlements, retention, migration, and payouts.
+Send and receive messages from code through a dedicated iMessage number. The
+same number and API support [SMS fallback](/imessage/send-a-message#sms-fallback) for
+eligible one-to-one texts to phone numbers without iMessage, including Android.
+This page is written for agents and developers integrating the API.
 
-ZeroSettle acts as the **Merchant of Record**, handling payment processing, tax compliance, refunds, receipts, and liability. You integrate the SDK and focus on your app.
-
-**Go from zero to first test purchase in under 10 minutes.** Follow the [Quickstart](/iap/quickstart) to integrate the SDK, or explore the full platform below.
-
-**Already on Stripe?** [Bring Your Own Stripe (BYOS)](/iap/stripe-catalog) lets you connect your existing Stripe account. Your products, prices, and customer relationships stay in your dashboard — ZeroSettle adds the MoR layer on top.
-
-<Card title="iMessage API" icon="message" href="/imessage/overview">
-  Send and receive iMessages, reach phones such as Android with SMS fallback for eligible texts, connect an AI agent, or integrate FaceTime Audio.
-</Card>
-
----
-
-## Fee Comparison
-
-| | Apple/Google IAP | ZeroSettle (Managed) | ZeroSettle (BYOS) |
-|---|---|---|---|
-| **Platform fee** | 30% (15% small business) | 5% + 50¢ | 0.5% |
-| **You keep on a $9.99 sale, after the platform fee** | $6.99 | $8.99 | $9.94 |
-| **You keep on a $9.99 sale, after Stripe processing (~2.9% + 30¢)** | $6.99 (included) | $8.99 (Stripe processing is included in the Managed fee) | $9.35 |
-| **Tax handling** | Apple/Google handles | ZeroSettle handles | ZeroSettle handles |
-| **Payouts** | 45+ days | Rolling via Stripe | Direct to your Stripe |
+[Get a number](https://portal.zerosettle.io/imessage) · [Read as markdown](https://portal.zerosettle.io/docs.md)
 
 <Tip>
-  See [Payouts](/iap/payouts) for a detailed fee breakdown and payout schedule.
+
+Agents: fetch the raw markdown at `GET /docs.md` (no auth) and read it
+in one go. Every example uses `$BASE` (this origin, e.g.
+`https://portal.zerosettle.io`) and `$TOKEN` (your bearer).
+
 </Tip>
 
-<Card title="Worth the Squeeze?" icon="calculator" href="https://zerosettle.io/worth-the-squeeze/">
-  Use the interactive fee calculator to see exactly how much more you'd keep with ZeroSettle vs Apple/Google IAP.
-</Card>
 
----
+## Set it up with your AI agent {#set-it-up-with-your-ai-agent}
 
-## Payments
+Paste this into Claude Code, Cursor, ChatGPT, Grok, or any agent with a shell.
+It wires up everything: the token check, a signed webhook receiver, a tunnel,
+registration, and a test message. Fill in the two placeholders first.
 
-Process payments via Stripe instead of Apple's StoreKit or Google Play Billing. The SDK presents a native payment sheet with Apple Pay and card support — the user never leaves your app.
+```text Agent prompt
+You are wiring up a ZeroSettle iMessage line for me. Base URL: https://portal.zerosettle.io
+My API token: PASTE_TOKEN_HERE
+Where my code runs: DESCRIBE_YOUR_STACK (e.g. "a Python FastAPI app", "a Next.js app on Vercel", "nothing yet — pick something simple")
 
-<CardGroup cols={3}>
-  <Card title="Web Checkout" icon="credit-card" href="/iap/overview">
-    Embedded payment sheet, in-app Safari, or external Safari — controlled from the dashboard
-  </Card>
-  <Card title="Tax & Compliance" icon="shield-check" href="/iap/overview#whats-included">
-    Automatic sales tax calculation at checkout, with remittance handled by ZeroSettle as Merchant of Record
-  </Card>
-  <Card title="Payouts" icon="money-bill-transfer" href="/iap/payouts">
-    Stripe Connect payouts to your bank — Managed (Express) or BYOS (Standard)
-  </Card>
-</CardGroup>
-
----
-
-## Subscriptions
-
-Track entitlements across web and native purchases, manage subscriptions through a customer portal, and sync state in real time.
-
-<CardGroup cols={3}>
-  <Card title="Entitlements" icon="bell" href="/iap/subscription-state">
-    Real-time entitlement tracking across web checkout, StoreKit, and Play Billing
-  </Card>
-  <Card title="Cancel Flow UI" icon="user-gear" href="/iap/customer-portal">
-    Stripe-powered subscription management — cancel, upgrade, update payment, view history
-  </Card>
-  <Card title="User Identity" icon="fingerprint" href="/iap/user-identity">
-    Map your user IDs to purchases and entitlements across platforms
-  </Card>
-  <Card title="Analytics-Only" icon="chart-mixed" href="/iap/analytics-only">
-    Track StoreKit purchases, trials, and entitlements without moving checkout
-  </Card>
-</CardGroup>
-
----
-
-## Growth
-
-Retain subscribers, convert them to higher-value plans, and migrate them off platform billing — all configured from the dashboard with built-in analytics.
-
-<CardGroup cols={2}>
-  <Card title="Cancel Flows & Pause" icon="hand" href="/iap/cancel-flow">
-    Cancellation questionnaires, retention offers, and subscription pausing — reduce churn without code changes
-  </Card>
-  <Card title="Upgrade Offers" icon="arrow-up-right" href="/iap/upgrade-offer">
-    Prompt subscribers to switch from monthly to annual with prorated savings
-  </Card>
-  <Card title="Switch & Save" icon="gift" href="/iap/switch-and-save">
-    Migrate StoreKit and Play Store subscribers to web checkout with discount incentives
-  </Card>
-  <Card title="Campaigns & Promotions" icon="bullhorn" href="/iap/campaigns">
-    Migration campaigns, upgrade targeting, and promotional pricing — all dashboard-configured
-  </Card>
-</CardGroup>
-
----
-
-## MCP Server
-
-Ask Claude or ChatGPT about your revenue, subscribers, experiments and customers — the official ZeroSettle MCP server connects with one sign-in and is strictly read-only.
-
-<CardGroup cols={3}>
-  <Card title="Overview" icon="robot" href="/ai/overview">
-    What you can ask, and how it works
-  </Card>
-  <Card title="Connect" icon="plug" href="/ai/connect">
-    Claude Code, claude.ai, Claude Desktop, ChatGPT, and other MCP clients
-  </Card>
-  <Card title="Tool Reference" icon="list" href="/ai/tools">
-    All 14 read-only tools with parameters and example prompts
-  </Card>
-</CardGroup>
-
----
-
-## Quick Integration
-
-<CodeGroup>
-
-```swift SwiftUI
-import ZeroSettleKit
-
-// Configure once
-ZeroSettle.shared.configure(.init(publishableKey: "your_key"))
-
-// Identify the user — fetches the product catalog and restores entitlements
-let catalog = try await ZeroSettle.shared.identify(.user(id: user.id))
-
-// Show the payment sheet
-.checkoutSheet(item: $selectedProduct) { result in
-    // Done. That's it.
-}
+Do this end to end, and show me each result:
+1. Read the full API reference at {BASE}/docs.md before writing any code.
+2. Verify the token with GET {BASE}/api/imessage/line and tell me my line's number and whether it is paid. If you get 402, stop and tell me to subscribe in the console at {BASE}/imessage.
+3. Build a webhook receiver in my stack that: reads the raw request body; verifies X-ZeroSettle-Signature exactly as the docs describe (HMAC-SHA256 of "<t>.<raw body>", 300 s tolerance, constant-time compare); deduplicates on message.id; returns 200 within a second; and handles ONLY event == "message.received" (ignore message.sent, message.failed, and reaction.* except for logging). Persist inbound messages somewhere durable.
+4. Expose it on a public HTTPS URL (use cloudflared or ngrok if I have no deployment), then register it with PUT {BASE}/api/imessage/webhook. Store the returned secret in my environment as ZEROSETTLE_WEBHOOK_SECRET — it is shown once. Never print it into a chat transcript or commit it.
+5. Ask me to text my ZeroSettle number from my phone, then verify that message.received arrives at the webhook. Reply with POST {BASE}/api/imessage/send and verify the message.sent event and delivery to my phone. Photos and voice messages go through the same endpoint (image_b64 / audio_b64, see the Attachments section); an inbound photo arrives as kind "image" with an image.url you fetch with the same bearer. A video (up to a minute) is uploaded first with POST {BASE}/api/imessage/videos and sent with video_id once it is ready, for 1 credit per 3 MB per recipient; an inbound video (1 per 3 MB too) arrives as kind "video" with a video.url that redirects to the file.
+6. Add a helper to react with POST {BASE}/api/imessage/reactions and a fallback poller using GET {BASE}/api/imessage/messages?after_id=… for when the webhook is down.
+7. Respect the limits: Pro is inbound-only. Use Growth to start conversations with opted-in contacts. Read the account and line allowances from GET /api/imessage/line, and pace direct sends on Growth to at most 3 new contacts per line per rolling 15 minutes. People who text first do not count toward new-contact limits. Each number allows 10,000 messages a day, sent and received. On 429, wait error.retry_after_s and show me error.message. For outbound on an eligible Pro account, tell me how to upgrade to Growth in the console for $199/month per number. Also, never send more than 2 message bursts (messages within 5 minutes of the burst's first message count as one) to someone who hasn't replied — the API returns 403 awaiting_reply; send only text (no photos, videos or voice messages) to someone who has never replied — 403 attachment_before_reply. The send endpoint attempts iMessage first. SMS fallback can deliver eligible plain-text messages to phone numbers without iMessage, including Android. Check message history for the eventual transport. Read the SMS fallback section for eligibility and supported messages. ZeroSettle sends only your supplied text; include any opt-out instructions you need. GET /api/imessage/availability checks iMessage registration without sending; it does not report whether this account has SMS enabled. Treat 402 as "stop and tell me". Honor STOP/unsubscribe replies by never messaging that handle again (the API enforces it too: a send to them returns 403 recipient_opted_out; don't retry it). Only message people who consented — read the compliance section and remind me of it.
+When done, give me a short runbook: how to run it, where the secret lives, how to rotate the token, and how to check the last webhook delivery via GET {BASE}/api/imessage/line.
 ```
 
-```kotlin Android
-import com.zerosettle.sdk.ZeroSettle
-import com.zerosettle.sdk.ZeroSettleConfig
-import com.zerosettle.sdk.Identity
-
-// Configure once
-ZeroSettle.configure(context, ZeroSettleConfig(
-    publishableKey = "your_key"
-))
-
-// Identify the user — fetches the catalog and restores entitlements
-ZeroSettle.identify(Identity.User(id = user.id))
-
-// Show the payment sheet
-val txn = ZeroSettle.purchase(activity = activity, productId = product.id)
-// Done. That's it.
-```
-
-```tsx React Native
-import { ZeroSettleKit } from 'react-native-zerosettle';
-
-// Configure once
-await ZeroSettleKit.configure({ publishableKey: 'your_key' });
-
-// Fetch your product catalog
-const catalog = await ZeroSettleKit.fetchProducts(user.id);
-
-// Show the payment sheet
-const txn = await ZeroSettleKit.purchase(product.id, user.id);
-// Done. That's it.
-```
-
-```dart Flutter
-import 'package:zerosettle/zerosettle.dart';
-
-// Configure once
-await ZeroSettle.instance.configure(publishableKey: 'your_key');
-
-// Identify the user — fetches the product catalog and restores entitlements
-await ZeroSettle.instance.identify(Identity.user(id: user.id));
-
-// Show the payment sheet
-final txn = await ZeroSettle.instance.purchase(productId: product.id);
-// Done. That's it.
-```
-</CodeGroup>
-
 ---
 
-## Two Ways to Integrate
+## Browse the docs {#browse}
 
 <CardGroup cols={2}>
-  <Card title="Managed" icon="wand-magic-sparkles" href="/iap/dashboard#stripe-integration">
-    **Get started fast.** Stripe products are created and managed automatically via Express onboarding. Best for apps starting fresh.
-  </Card>
-  <Card title="Bring Your Own Stripe" icon="link" href="/iap/stripe-catalog">
-    **Already on Stripe?** Connect your existing account, keep your products and prices, and retain full control of your Stripe dashboard. 0.5% fee — revenue goes directly to your account.
-  </Card>
-</CardGroup>
+  <Card title="Your iMessage number" href="/imessage/your-imessage-number">
+    *Getting started*
 
----
+    ZeroSettle gives you a dedicated phone number on iMessage, backed by Apple hardware.
+  </Card>
+  <Card title="Authentication" href="/imessage/authentication">
+    *Getting started*
 
-## Get Started
+    GET `/api/imessage/line`
+  </Card>
+  <Card title="Quick start for an agent" href="/imessage/quick-start-for-an-agent">
+    *Getting started*
 
-<CardGroup cols={2}>
-  <Card title="Account Setup" icon="user-plus" href="/iap/account-setup">
-    Create your account, connect Stripe, and configure products
+    The whole API in seven curls, in the order an integration uses them; run them top to bottom against a paid line to see every piece work before you write real code.
   </Card>
-  <Card title="SDK Installation" icon="download" href="/iap/installation">
-    Add the SDK to your project
-  </Card>
-  <Card title="Testing & Sandbox" icon="flask-vial" href="/iap/testing">
-    Test purchases and entitlements before going live
-  </Card>
-  <Card title="Go-Live Checklist" icon="rocket" href="/iap/go-live">
-    Everything to verify before processing real payments
-  </Card>
-  <Card title="Troubleshooting" icon="wrench" href="/iap/troubleshooting">
-    Solutions for common integration issues
-  </Card>
-  <Card title="Sample App" icon="mobile" href="/iap/sample-app">
-    See ZeroSettle in a production habit tracker
-  </Card>
-</CardGroup>
+  <Card title="Send a message" href="/imessage/send-a-message">
+    *Messaging*
 
----
-
-## Need Help?
-
-<CardGroup cols={2}>
-  <Card
-    title="Documentation"
-    icon="book"
-    href="/iap/overview"
-  >
-    Full IAP overview, platform support, and payment modes
+    One call sends a text from your line to a phone number or iMessage email and returns once the line accepts the message for sending.
   </Card>
-  <Card
-    title="Support"
-    icon="envelope"
-    href="mailto:support@zerosettle.io"
-  >
-    Contact support
+  <Card title="Attachments" href="/imessage/attachments">
+    *Messaging*
+
+    The main send endpoint sends three kinds of attachment: a voice message, a photo and a video.
+  </Card>
+  <Card title="Read messages" href="/imessage/read-messages">
+    *Messaging*
+
+    Everything that happened on the line — both directions, every attempt — is stored and readable through the conversation list and the message history cursor.
+  </Card>
+  <Card title="Typing indicators" href="/imessage/typing-indicators">
+    *Messaging*
+
+    Show the "…" bubble on the other party's screen while you work on a reply.
+  </Card>
+  <Card title="Retention offers" href="/imessage/retention-offers">
+    *Use cases*
+
+    Catch a user at the moment they leave, and put a real offer on their Lock Screen before they have found the next app.
+  </Card>
+  <Card title="Customer support" href="/imessage/customer-support">
+    *Use cases*
+
+    Give customers a support channel that is already on their phone, opens in one tap, and shows your name and logo.
+  </Card>
+  <Card title="Sign in with iMessage" href="/imessage/sign-in-with-imessage">
+    *Use cases*
+
+    Sign a user in by proving they control an iMessage handle.
+  </Card>
+  <Card title="AI agent" href="/imessage/ai-agent">
+    *Agent infrastructure*
+
+    Put a model behind your number.
+  </Card>
+  <Card title="AI agent in the console" href="/imessage/ai-agent-in-the-console">
+    *Agent infrastructure*
+
+    Turn on AI replies without writing any code: the hosted AI agent answers every text to your number from a business context you write.
+  </Card>
+  <Card title="Webhooks, step by step" href="/imessage/webhooks-step-by-step">
+    *Webhooks & realtime*
+
+    A webhook is one HTTPS URL that ZeroSettle POSTs to for every message event on the line — exactly the same stream the console at /imessage renders.
+  </Card>
+  <Card title="Live stream (SSE)" href="/imessage/live-stream-sse">
+    *Webhooks & realtime*
+
+    A server-sent-events feed of everything happening on the line, for a browser tab or dashboard that wants to watch in real time without hosting a webhook; the console at /imessage is built on it.
+  </Card>
+  <Card title="Connect your AI agent" href="/imessage/connect-your-ai-agent">
+    *Agent infrastructure*
+
+    Add ZeroSettle to Claude, Cursor, or any MCP client and let the agent do the whole job from inside your editor: sign you up for a number, then set up your server against this API for the use case you want — customer support, an iMessage agent, retention offers, or Sign in with iMessage — and verify it end to end.
+  </Card>
+  <Card title="MCP" href="/imessage/mcp">
+    *Integrations*
+
+    Add ZeroSettle to your AI coding agent — Claude, Cursor, or any MCP client — and it can sign you up, wire your server to your number, verify the wiring, and text from your line, all from inside your editor.
+  </Card>
+  <Card title="Errors, limits, and compliance" href="/imessage/errors-limits-and-compliance">
+    *Reference*
+
+    The reference for what can go wrong and what is enforced: the one error shape every /api/imessage/* route uses, the full code table, the limits (new contacts, sizes, timeouts), and the consent rules you are responsible for.
+  </Card>
+  <Card title="CRM integrations" href="/imessage/crm-integrations">
+    *Integrations*
+
+    Use your ZeroSettle number from your CRM or automation tool.
+  </Card>
+  <Card title="Group chats" href="/imessage/group-chats">
+    *Guides*
+
+    Every number can start an iMessage group with up to 31 other people (32 participants including your number), send into it, read it, and rename it, add or remove members, or leave it.
+  </Card>
+  <Card title="Switch from Photon" href="/imessage/switch-from-photon">
+    *Switch to ZeroSettle*
+
+    Moving from Photon to ZeroSettle is one pass for your AI agent: it finds your Photon SDK calls and event listeners, rewrites them against this API, moves your webhook, and tests the result on your own phone before removing Photon.
+  </Card>
+  <Card title="Switch from Linq" href="/imessage/switch-from-linq">
+    *Switch to ZeroSettle*
+
+    Moving from Linq to ZeroSettle is one pass for your AI agent: it finds your Linq API calls and webhook handlers, rewrites them against this API, moves your webhook, and tests the result on your own phone before removing Linq.
+  </Card>
+  <Card title="Switch from Sendblue" href="/imessage/switch-from-sendblue">
+    *Switch to ZeroSettle*
+
+    Moving from Sendblue to ZeroSettle is one pass for your AI agent: it finds your Sendblue API calls and webhook handlers, rewrites them against this API, moves your webhook, and tests the result on your own phone before removing Sendblue.
+  </Card>
+  <Card title="Phone number inventory" href="/imessage/phone-number-inventory">
+    *Getting started*
+
+    Check how many additional phone numbers your account can reserve right now.
+  </Card>
+  <Card title="FaceTime Audio" href="/imessage/facetime-audio">
+    *FaceTime Audio*
+
+    Place and answer FaceTime Audio calls from your number: talk from a browser with the ZeroSettle calls SDK, or stream the audio to and from your own server for an AI voice agent.
   </Card>
 </CardGroup>

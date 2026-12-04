@@ -1,21 +1,26 @@
 # ZeroSettle Docs
 
-This repository powers [docs.zerosettle.io](https://docs.zerosettle.io):
+Mintlify publishes the ZeroSettle iMessage API and FaceTime Audio guides at [docs.zerosettle.io](https://docs.zerosettle.io). The [portal documentation](https://portal.zerosettle.io/docs) is the source for the mirror.
 
-- `iap/`, `api-reference/`, `ai/`, and `releases/` contain the billing guides, API reference, billing MCP docs, and SDK release notes.
-- `imessage/` contains the iMessage API and FaceTime Audio guides from the [portal docs](https://portal.zerosettle.io/docs). The Markdown sources are [the iMessage reference](https://portal.zerosettle.io/docs.md) and [the FaceTime Audio guide](https://portal.zerosettle.io/docs/facetime-audio.md). While both sites run in parallel, use those sources to check for changes and keep the Mintlify pages in sync.
-- `docs.json` controls the Mintlify navigation and site settings.
+## How updates reach Mintlify
 
-## Development
+Make content changes in the portal. Once published there, the hourly [Sync portal docs](https://github.com/zerosettle/docs/actions/workflows/sync-portal.yml) workflow regenerates the Mintlify pages and navigation. It commits changes to `main` after Mintlify validates the build and internal links. Mintlify deploys that commit automatically. To sync immediately, open the workflow, choose **Run workflow**, and select `main`.
 
-Run the [Mintlify CLI](https://www.npmjs.com/package/mint) from the repository root:
+## Local development
+
+The generator uses Python 3 and a local Chrome installation to read the portal’s rendered navigation. Set `CHROME_BIN` to the browser executable if Chrome is installed in a custom location. Run the generator from the repository root, then start the Mintlify preview using Node.js 24 LTS.
 
 ```sh
-npx mint dev
+python3 scripts/sync_portal.py
+npx --yes mint@4.3.133 dev
 ```
 
-View the preview at `http://localhost:3000`. Use `npx mint validate` and `npx mint broken-links` to check documentation changes.
+Use these checks to compare a checkout with the live portal, validate the build, and check internal links.
 
-## Publishing changes
+```sh
+python3 scripts/sync_portal.py --check
+npx --yes mint@4.3.133 validate
+npx --yes mint@4.3.133 broken-links --check-anchors
+```
 
-Open a pull request for documentation changes. Mintlify deploys changes to the default branch to production automatically.
+Open a pull request for changes to the generator, workflow, or Mintlify presentation.

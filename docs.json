@@ -2,21 +2,13 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
   "name": "ZeroSettle Docs",
-  "css": "/global.css",
   "appearance": {
-    "default": "dark"
+    "default": "system"
   },
   "colors": {
-    "primary": "#34C759",
-    "light": "#34C759",
-    "dark": "#2DB84E"
-  },
-  "background": {
-    "decoration": "gradient",
-    "color": {
-      "dark": "#0a0a0a",
-      "light": "#ffffff"
-    }
+    "primary": "#3266D8",
+    "light": "#79A1FF",
+    "dark": "#2857BE"
   },
   "favicon": "/logo/favicon-blue.png",
   "integrations": {
@@ -26,339 +18,104 @@
     }
   },
   "navigation": {
-    "tabs": [
+    "groups": [
       {
-        "tab": "Documentation",
-        "groups": [
-          {
-            "group": "Get started",
-            "pages": [
-              "index",
-              "iap/overview",
-              "iap/account-setup",
-              "iap/dashboard",
-              "iap/installation",
-              "iap/quickstart",
-              "iap/quickstart-android",
-              "iap/quickstart-flutter",
-              "iap/user-identity",
-              "iap/guest-to-account"
-            ]
-          },
-          {
-            "group": "Connect your stores",
-            "pages": [
-              "iap/connect-app-store",
-              "iap/google-play-setup"
-            ]
-          },
-          {
-            "group": "Checkout",
-            "pages": [
-              "iap/payment-sheet",
-              "iap/preloading",
-              "iap/promotions",
-              "iap/checkout-errors",
-              "iap/universal-links",
-              "iap/checkout-branding",
-              "iap/custom-domains",
-              "iap/stripe-integration",
-              "iap/stripe-catalog"
-            ]
-          },
-          {
-            "group": "Entitlements",
-            "pages": [
-              "iap/subscription-state",
-              "iap/entitlement-ownership",
-              "iap/storekit-integration",
-              "iap/play-billing-integration",
-              "iap/analytics-only",
-              "iap/revenuecat-integration"
-            ]
-          },
-          {
-            "group": "Your server",
-            "pages": [
-              "iap/event-webhooks",
-              "iap/webhooks",
-              "iap/refunding-payments",
-              "iap/payouts"
-            ]
-          },
-          {
-            "group": "Retention and growth",
-            "pages": [
-              {
-                "group": "Switch & Save and offers",
-                "pages": [
-                  "iap/campaigns",
-                  "iap/switch-and-save",
-                  "iap/offer-tip-view",
-                  "iap/offer-manager",
-                  "iap/upgrade-offer"
-                ]
-              },
-              {
-                "group": "Cancel flow",
-                "pages": [
-                  "iap/cancel-flow",
-                  "iap/customer-portal",
-                  "iap/custom-cancel-flow"
-                ]
-              }
-            ]
-          },
-          {
-            "group": "Launch",
-            "pages": [
-              "iap/testing",
-              "iap/go-live",
-              "iap/troubleshooting"
-            ]
-          },
-          {
-            "group": "Compliance",
-            "pages": [
-              "iap/compliance",
-              "iap/external-purchase-reporting"
-            ]
-          },
-          {
-            "group": "Reference",
-            "pages": [
-              "iap/best-practices",
-              "iap/sample-app",
-              "iap/sdk-versions",
-              "iap/migration-guide",
-              "iap/migration-manager",
-              "changelog"
-            ]
-          },
-          {
-            "group": "MCP server",
-            "pages": [
-              "ai/overview",
-              "ai/connect",
-              "ai/tools",
-              "ai/security"
-            ]
-          }
+        "group": "Getting started",
+        "pages": [
+          "index",
+          "imessage/your-imessage-number",
+          "imessage/authentication",
+          "imessage/quick-start-for-an-agent",
+          "imessage/phone-number-inventory"
         ]
       },
       {
-        "tab": "iMessage",
-        "groups": [
-          {
-            "group": "Getting started",
-            "pages": [
-              "imessage/overview",
-              "imessage/your-imessage-number",
-              "imessage/authentication",
-              "imessage/quick-start-for-an-agent"
-            ]
-          },
-          {
-            "group": "Switch to ZeroSettle",
-            "pages": [
-              "imessage/switch-from-photon",
-              "imessage/switch-from-linq",
-              "imessage/switch-from-sendblue"
-            ]
-          },
-          {
-            "group": "Messaging",
-            "pages": [
-              "imessage/send-a-message",
-              "imessage/attachments",
-              "imessage/read-messages",
-              "imessage/typing-indicators"
-            ]
-          },
-          {
-            "group": "Use cases",
-            "pages": [
-              "imessage/retention-offers",
-              "imessage/customer-support",
-              "imessage/sign-in-with-imessage"
-            ]
-          },
-          {
-            "group": "Agent infrastructure",
-            "pages": [
-              "imessage/ai-agent",
-              "imessage/ai-agent-in-the-console",
-              "imessage/connect-your-ai-agent"
-            ]
-          },
-          {
-            "group": "Webhooks & realtime",
-            "pages": [
-              "imessage/webhooks-step-by-step",
-              "imessage/live-stream-sse"
-            ]
-          },
-          {
-            "group": "Integrations",
-            "pages": [
-              "imessage/mcp",
-              "imessage/crm-integrations"
-            ]
-          },
-          {
-            "group": "Reference",
-            "pages": [
-              "imessage/errors-limits-and-compliance"
-            ]
-          },
-          {
-            "group": "FaceTime Audio",
-            "pages": [
-              "imessage/facetime-audio"
-            ]
-          },
-          {
-            "group": "Guides",
-            "pages": [
-              "imessage/group-chats"
-            ]
-          }
+        "group": "Switch to ZeroSettle",
+        "pages": [
+          "imessage/switch-from-photon",
+          "imessage/switch-from-linq",
+          "imessage/switch-from-sendblue"
         ]
       },
       {
-        "tab": "API Reference",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": [
-              "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "Products",
-            "pages": [
-              "api-reference/endpoint/get-products"
-            ]
-          },
-          {
-            "group": "Checkout",
-            "pages": [
-              "api-reference/endpoint/create-payment-intent",
-              "api-reference/endpoint/create-payment-intent-batch",
-              "api-reference/endpoint/create-checkout-session"
-            ]
-          },
-          {
-            "group": "Transactions",
-            "pages": [
-              "api-reference/endpoint/get-transaction",
-              "api-reference/endpoint/get-transaction-history"
-            ]
-          },
-          {
-            "group": "Entitlements",
-            "pages": [
-              "api-reference/endpoint/get-entitlements",
-              "api-reference/endpoint/claim-entitlement"
-            ]
-          },
-          {
-            "group": "StoreKit",
-            "pages": [
-              "api-reference/endpoint/sync-storekit-transaction",
-              "api-reference/endpoint/get-storekit-subscription-status",
-              "api-reference/endpoint/update-storekit-status"
-            ]
-          },
-          {
-            "group": "Subscriptions",
-            "pages": [
-              "api-reference/endpoint/cancel-subscription",
-              "api-reference/endpoint/pause-subscription",
-              "api-reference/endpoint/resume-subscription"
-            ]
-          },
-          {
-            "group": "Cancel Flow",
-            "pages": [
-              "api-reference/endpoint/get-cancel-flow",
-              "api-reference/endpoint/submit-cancel-flow-response",
-              "api-reference/endpoint/accept-cancel-flow-offer"
-            ]
-          },
-          {
-            "group": "Upgrade Offers",
-            "pages": [
-              "api-reference/endpoint/get-upgrade-offer",
-              "api-reference/endpoint/execute-upgrade-offer",
-              "api-reference/endpoint/respond-upgrade-offer"
-            ]
-          },
-          {
-            "group": "User Offer",
-            "pages": [
-              "api-reference/endpoint/user-offer"
-            ]
-          },
-          {
-            "group": "Migration",
-            "pages": [
-              "api-reference/endpoint/migration-converted",
-              "api-reference/endpoint/migration-cohort"
-            ]
-          },
-          {
-            "group": "Customer Portal",
-            "pages": [
-              "api-reference/endpoint/create-customer-portal-session"
-            ]
-          },
-          {
-            "group": "Identity",
-            "pages": [
-              "api-reference/endpoint/reconcile-identities",
-              "api-reference/endpoint/create-link-token",
-              "api-reference/endpoint/present-link-token",
-              "api-reference/endpoint/link-identity-rows"
-            ]
-          },
-          {
-            "group": "Restore & Events",
-            "pages": [
-              "api-reference/endpoint/restore-purchases",
-              "api-reference/endpoint/track-event"
-            ]
-          }
+        "group": "Messaging",
+        "pages": [
+          "imessage/send-a-message",
+          "imessage/attachments",
+          "imessage/read-messages",
+          "imessage/typing-indicators"
         ]
       },
       {
-        "tab": "Releases",
-        "groups": [
-          {
-            "group": "SDK Releases",
-            "pages": [
-              "releases/index",
-              "releases/ios",
-              "releases/android",
-              "releases/flutter",
-              "releases/react-native"
-            ]
-          }
+        "group": "Use cases",
+        "pages": [
+          "imessage/retention-offers",
+          "imessage/customer-support",
+          "imessage/sign-in-with-imessage"
+        ]
+      },
+      {
+        "group": "Agent infrastructure",
+        "pages": [
+          "imessage/ai-agent",
+          "imessage/ai-agent-in-the-console",
+          "imessage/connect-your-ai-agent"
+        ]
+      },
+      {
+        "group": "Webhooks & realtime",
+        "pages": [
+          "imessage/webhooks-step-by-step",
+          "imessage/live-stream-sse"
+        ]
+      },
+      {
+        "group": "Integrations",
+        "pages": [
+          "imessage/mcp",
+          "imessage/crm-integrations"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "imessage/errors-limits-and-compliance"
+        ]
+      },
+      {
+        "group": "FaceTime Audio",
+        "pages": [
+          "imessage/facetime-audio"
+        ]
+      },
+      {
+        "group": "Guides",
+        "pages": [
+          "imessage/group-chats"
         ]
       }
-    ],
-    "global": {
-      "anchors": []
-    }
+    ]
   },
-  "logo": "/logo/logomark.png",
+  "logo": {
+    "light": "/logo/portal-light.png",
+    "dark": "/logo/portal-dark.png"
+  },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:support@zerosettle.io"
+        "label": "docs.md",
+        "href": "https://portal.zerosettle.io/docs.md"
+      },
+      {
+        "label": "Console",
+        "href": "https://portal.zerosettle.io/imessage"
       }
-    ]
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get a number",
+      "href": "https://portal.zerosettle.io/imessage"
+    }
   },
   "contextual": {
     "options": [
@@ -373,23 +130,49 @@
     ]
   },
   "footer": {
-    "socials": {
-      "x": "https://x.com/zerosettle",
-      "github": "https://github.com/zerosettle"
-    }
+    "links": [
+      {
+        "items": [
+          {
+            "label": "Console",
+            "href": "https://portal.zerosettle.io/imessage"
+          },
+          {
+            "label": "docs.md",
+            "href": "https://portal.zerosettle.io/docs.md"
+          },
+          {
+            "label": "Terms",
+            "href": "https://zerosettle.io/legal/imessage-terms/"
+          },
+          {
+            "label": "Privacy",
+            "href": "https://zerosettle.io/legal/privacy/"
+          }
+        ]
+      }
+    ]
   },
   "redirects": [
     {
-      "source": "/iap/universal-links-setup",
-      "destination": "/iap/universal-links"
+      "source": "/docs.md",
+      "destination": "https://portal.zerosettle.io/docs.md"
     },
     {
-      "source": "/sdk/android",
-      "destination": "/iap/quickstart-android"
+      "source": "/docs/facetime-audio.md",
+      "destination": "https://portal.zerosettle.io/docs/facetime-audio.md"
     },
     {
-      "source": "/troubleshooting/stripe-account-restricted",
-      "destination": "/iap/troubleshooting"
+      "source": "/imessage/overview",
+      "destination": "/index"
+    },
+    {
+      "source": "/docs",
+      "destination": "/index"
+    },
+    {
+      "source": "/docs/:slug*",
+      "destination": "/imessage/:slug*"
     }
   ]
 }

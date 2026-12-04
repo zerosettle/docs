@@ -34,7 +34,7 @@ number yet can call the first two):
 
 | Tool | Arguments | Does |
 |---|---|---|
-| `get_line` | — | Where you stand (`onboarding`: `sign_up` / `claim` / `test` / `subscribe` / `ready`, with a `next` hint), `active`, `handle` (the line's number), `your_number` (the one you signed in with), the profile, webhook URL and `last_delivery`, the last 30 days' usage, `api_base`; `ai_credits` once you use the hosted AI agent. |
+| `get_line` | — | Where you stand (`onboarding`: `sign_up` / `claim` / `test` / `subscribe` / `ready`, with a `next` hint), `active`, `handle` (the line's number), `your_number` (the one you signed in with), the profile, webhook URL and `last_delivery`, the last 30 days' usage, `api_base`; `ai_credits` when videos are enabled, a line group is managed by the hosted AI agent, or the account has spent or bought credits. |
 | `sign_up` | `use_cases`, `invite?` | Take a free number and claim it for `use_cases` (`sign_in`, `branded_messages`, `ai_agent`); with `invite` (the token from a signup link), the number that link is for. Idempotent once you have one. A self-serve number must be paid for by `self_serve_deadline`. |
 | `set_profile` | `name`, `image_b64?` | Same as `PUT /api/imessage/profile`; works before paying. |
 | `send_test_message` | `to?` | The onboarding test text to your own number (default: the one you signed in with), sharing the name and photo; marks onboarding complete. |
@@ -54,7 +54,7 @@ number yet can call the first two):
 
 | Tool | Arguments | Does |
 |---|---|---|
-| `send_imessage` | `to`, `text?`, `image_b64?`, `audio_b64?`, `poll?` | Same as `POST /api/imessage/send`, with its limits and consent rules: to your own number for a test, or to people who asked to hear from you. |
+| `send_imessage` | `to`, `text?`, `image_b64?`, `attachments?`, `audio_b64?`, `poll?` | Same as `POST /api/imessage/send`, with the same plan limits and consent rules. `attachments` is a photo stack of 2-10 `{image_b64, image_format?}` photos (see "Send a photo stack"; no `media_id` over MCP). To test a reply, text your ZeroSettle number first. |
 | `list_conversations` | — | Same as `GET /api/imessage/conversations`. |
 | `list_messages` | `handle?`, `after_id?`, `limit?` | Same as `GET /api/imessage/messages`: their replies, and whether your server answered. |
 | `show_typing` | `to`, `state?`, `ttl_s?` | Same as `POST /api/imessage/typing`. |
@@ -63,7 +63,7 @@ number yet can call the first two):
 
 | Tool | Arguments | Does |
 |---|---|---|
-| `get_agent` | — | Same as `GET /api/imessage/agent`: who answers (`managed_by`) and the agent's settings, with `ai_credits` once you use it. |
+| `get_agent` | — | Same as `GET /api/imessage/agent`: who answers (`managed_by`) and the agent's settings, with `ai_credits` under the same visibility rules as `get_line`. |
 | `set_agent` | `managed_by?`, `business_context?`, `first_message?`, `first_message_enabled?`, `goal?`, `goal_enabled?`, `link?`, `triggers?`, `timezone?` | Same as `PUT /api/imessage/agent`: only what you pass changes. |
 | `start_conversation` | `to`, `name?` | Same as `POST /api/imessage/agent/start`: the agent opens the conversation (an error result, with the buy link, when the account is out of [credits](/imessage/ai-agent#credits)). |
 
@@ -94,3 +94,5 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_line","arguments":{}}}' \
   $BASE/mcp
 ```
+
+---

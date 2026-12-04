@@ -1,11 +1,12 @@
 ---
 title: "Typing indicators"
+tag: "POST"
 ---
 
 Show the "…" bubble on the other party's screen while you work on a reply. It
 is first-class like a send: one call, same auth, same error shape.
 
-```http
+```
 POST /api/imessage/typing
 Content-Type: application/json
 {"to": "+18055559876", "state": "start", "ttl_s": 25}
@@ -79,7 +80,7 @@ bubble that flashes before a text reads worse than no bubble.
 | 503 | `phone_offline` / `phone_timeout` | The line is temporarily unreachable or did not answer. | Retry with backoff; the indicator is best-effort. |
 | 502 | `typing_failed` | The line could not find the chat (e.g. a bad handle). | Fix the input. |
 
-## When they type
+## When they type {#when-they-type}
 
 Their "…" is an event you can subscribe to as well — `typing.started` and
 `typing.stopped` — always on the [live stream](/imessage/live-stream-sse) (`event:
@@ -98,3 +99,5 @@ A `started` is always closed: by their `stopped`, by their message (the
 conversations produce them, never SMS. In a [group chat](/imessage/group-chats) (a
 number with group chats on), `typing` also carries `chat_id`, and `handle`
 is the member typing.
+
+---

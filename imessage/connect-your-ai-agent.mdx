@@ -29,7 +29,7 @@ rules apply either way.
 
 </Tip>
 
-## Claude Code
+## Claude Code {#claude-code}
 
 ```bash
 claude mcp add --transport http zerosettle https://portal.zerosettle.io/mcp
@@ -39,13 +39,11 @@ Then run `/mcp`, pick `zerosettle`, and choose Authenticate — Claude opens you
 browser to sign in (or sign up and get a number). To share it with your team, add it
 at project scope so it lands in a committable `.mcp.json`:
 
-<CodeGroup>
-
-```bash Shell
+```bash
 claude mcp add --scope project --transport http zerosettle https://portal.zerosettle.io/mcp
 ```
 
-```json Response
+```json
 {
   "mcpServers": {
     "zerosettle": { "type": "http", "url": "https://portal.zerosettle.io/mcp" }
@@ -53,9 +51,7 @@ claude mcp add --scope project --transport http zerosettle https://portal.zerose
 }
 ```
 
-</CodeGroup>
-
-## Claude (web, desktop, mobile)
+## Claude (web, desktop, mobile) {#claude-web-desktop-mobile}
 
 Open **Customize → Connectors → Add custom connector**, enter the URL
 `https://portal.zerosettle.io/mcp`, and choose **Sign in now**. OAuth is
@@ -64,7 +60,7 @@ Google or email and the iMessage tools appear to Claude. New to ZeroSettle?
 The same page gets you a number on the Pro plan and takes you through
 checkout first.
 
-## Cursor
+## Cursor {#cursor}
 
 One click: **[Add to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=zerosettle-imessage&config=eyJ1cmwiOiJodHRwczovL3BvcnRhbC56ZXJvc2V0dGxlLmlvL21jcCJ9)**.
 Or add it to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
@@ -79,7 +75,7 @@ Or add it to `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global):
 
 Cursor discovers the OAuth flow from the URL alone and signs you in — no token.
 
-## Grok / xAI
+## Grok / xAI {#grok-xai}
 
 For a developer embedding Grok, add our server as an `mcp` tool on the xAI
 Responses API with a static token (mint one from the console — see
@@ -98,7 +94,7 @@ In the grok.com app you can instead add it under **Connectors → New Connector 
 Custom** by URL and sign in; the Grok Bot surfaces it as a plugin with the same
 static token.
 
-## Signing in vs. tokens
+## Signing in vs. tokens {#signing-in-vs-tokens}
 
 - **OAuth (recommended, no token):** in Claude, Cursor, or grok.com you sign in
   the way you signed up (phone number, Google or email). No account yet? The
@@ -111,7 +107,7 @@ static token.
   as `Authorization: Bearer <token>` — the header form of every snippet above.
   This is the path for the xAI API, Grok Bot, and headless jobs.
 
-## One prompt per use case
+## One prompt per use case {#one-prompt-per-use-case}
 
 The connector ships MCP **prompts** — clients show them as slash commands
 (Claude Code: `/zerosettle:build-sign-in`, Cursor and Claude.ai: the prompts
@@ -139,3 +135,5 @@ You have the ZeroSettle iMessage connector. Set up Sign in with iMessage for my 
 4. Call create_api_key('sign-in') and put the token in the server's env. Expose the server with cloudflared, call set_webhook(url), put the secret in env, then test_webhook until it passes.
 5. Tell me how to run the flow from my phone, and give me a runbook: where the token and secret live and how to rotate them.
 ```
+
+---

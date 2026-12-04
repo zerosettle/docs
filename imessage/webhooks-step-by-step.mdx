@@ -1,5 +1,6 @@
 ---
 title: "Webhooks, step by step"
+tag: "PUT"
 ---
 
 A webhook is one HTTPS URL that ZeroSettle POSTs to for **every message event
@@ -9,6 +10,7 @@ on the line** — exactly the same stream the console at `/imessage` renders:
 |---|---|---|
 | `message.received` | Someone texted the line. | `in` / `received` |
 | `message.sent` | The line accepted a send from your code, the console, or MCP. | `out` / `sent` |
+| `message.read` | The recipient shared a native iMessage read receipt. The existing message includes `read_at_ms`; enabled automatically for every line. | `out` / `sent` |
 | `message.failed` | The API recorded a send attempt that the line did not confirm. | `out` / `failed` |
 | `reaction.received` | They tapbacked one of your messages. `message.kind` is `reaction`; `message.target_id` is the message. | `in` / `received` |
 | `reaction.sent` / `reaction.failed` | A tapback left (or failed to leave) the line. | `out` / `sent` or `failed` |
@@ -29,7 +31,7 @@ sends come back to you as `message.sent` events; replying to those would loop.
 
 </Warning>
 
-## Step 1 — have a public URL
+## Step 1 — have a public URL {#step-1-have-a-public-url}
 
 Production: any HTTPS endpoint. Local development: expose your machine.
 
@@ -43,32 +45,26 @@ ngrok http 8100
 Either prints an `https://…` URL. Plain `http://` is accepted only for
 `localhost` / `127.0.0.1` (useful when the server itself runs on your machine).
 
-<a id="step-2-register-it" />
+## Step 2 — register it {#step-2-register-it}
 
-## Step 2 — register it
-
-```http
+```
 PUT /api/imessage/webhook
 Content-Type: application/json
 {"url": "https://abc123.trycloudflare.com/webhook"}
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -X PUT -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"url":"https://abc123.trycloudflare.com/webhook"}' $BASE/api/imessage/webhook
 ```
 
-```json Response
+```json
 {"url": "https://abc123.trycloudflare.com/webhook",
  "secret": "whsec_…",
  "typing_events": false,
  "instant_typing": true,
  "usage": "Verify X-ZeroSettle-Signature with this secret. Shown once."}
 ```
-
-</CodeGroup>
 
 <Warning>
 
@@ -103,7 +99,7 @@ Add `"optout_events": true` as well to receive `contact.opted_out` /
 mirroring opt-outs into your own CRM. Off by default for the same reason.
 Each PUT sets both flags: leaving one out turns it off.
 
-### Instant typing
+### Instant typing {#instant-typing}
 
 `instant_typing` (**on by default**) shows your "…" automatically in eligible
 one-to-one iMessage conversations while your number's subscription is active.
@@ -116,13 +112,14 @@ It needs no separate typing call from your server:
 - On supported lines, it also shows "…" as your outgoing photo,
   GIF, video or voice message starts sending. The send starts immediately;
   there is no artificial typing delay. The arriving message replaces the bubble.
+- Outgoing contact cards also raise it on supported lines.
 - Uploading or preparing media ahead of a send does not raise "…".
 - Clear it with `POST /api/imessage/typing` and `"state": "stop"` when you
   decide not to answer. Otherwise it clears itself after 20 seconds; to keep
   it up longer for a slow reply, call the same endpoint with `"state": "start"`.
 - Only in one-to-one conversations, never in a group chat, and never for a
   text that is a STOP or for a contact who opted out.
-- Other file attachments do not raise the indicator.
+- Other incoming file attachments do not raise the indicator.
 
 Turn it off (or back on) without touching the webhook, its secret or
 `typing_events`, on every number of the account:
@@ -138,7 +135,7 @@ leaving it out keeps the current setting. `GET /api/imessage/line` reports it
 as `instant_typing`. Removing the webhook does not change it, and it needs no
 webhook URL. The console has the same switch on the webhook card.
 
-## Step 3 — what you will receive
+## Step 3 — what you will receive {#step-3-what-you-will-receive}
 
 ```
 POST https://abc123.trycloudflare.com/webhook
@@ -156,12 +153,12 @@ The body is compact JSON with keys sorted. `message` is the same object
 as a `message.sent` event after the line accepts it. Use
 [delivery receipts](/imessage/read-messages#delivery-receipts) to check what happened
 after acceptance for a 1:1 iMessage.
-Incoming [SMS](/imessage/send-a-message#sms-fallback) uses `message.received`
-and carries `message.service: "SMS"`. For an outgoing fallback, check message
+Incoming [SMS](/imessage/send-a-message#sms-fallback) uses `message.received` and
+carries `message.service: "SMS"`. For an outgoing fallback, check message
 history for `service: "SMS"` after the retry. The original `message.sent`
 event only confirms that the line accepted the initial send.
 
-## Line ready
+## Line ready {#line-ready}
 
 When a [released number](/imessage/your-imessage-number#release-a-number-for-recycling)
 becomes available again, ZeroSettle sends `X-ZeroSettle-Event: line.ready` to
@@ -176,7 +173,11 @@ assignment's ID. Deduplicate on `release.id` and return `2xx` within 10
 seconds. ZeroSettle retries failed deliveries up to three times. If there
 was no registered webhook or delivery fails, poll the release status endpoint.
 
-## Step 4 — verify the signature
+Keep this release's webhook credentials for its readiness notification.
+Use the signed assignment ID to distinguish message events across handoffs;
+see [Delayed webhooks across assignments](/imessage/your-imessage-number#delayed-webhooks-across-assignments).
+
+## Step 4 — verify the signature {#step-4-verify-the-signature}
 
 The signature is HMAC-SHA256 with your secret over the string
 `"<t>." + <raw request body bytes>`. Verify the **raw bytes** you received,
@@ -215,7 +216,7 @@ function verify(secret, header, rawBody, tolerance = 300) {
 }
 ```
 
-## Step 5 — respond, dedupe, retry
+## Step 5 — respond, dedupe, retry {#step-5-respond-dedupe-retry}
 
 - Respond with any `2xx` within 10 seconds. Do your work after responding
   (queue it) if it can take longer.
@@ -227,7 +228,7 @@ function verify(secret, header, rawBody, tolerance = 300) {
 - Events for one line are delivered concurrently and may arrive out of order
   under retries; order by `message.id` if it matters.
 
-## Typing events
+## Typing events {#typing-events}
 
 With `typing_events: true` on the registration, the other party starting or
 stopping to type reaches you as its own event. There is no `message` — the
@@ -255,7 +256,7 @@ X-ZeroSettle-Event: typing.started
 A good use is holding a canned auto-reply for a beat while they are still
 typing, so you answer the whole thought instead of the first line of it.
 
-## Opt-out events
+## Opt-out events {#opt-out-events}
 
 With `optout_events: true` on the registration, a contact opting out or back
 in reaches you as its own event, so your CRM can mirror the
@@ -274,25 +275,26 @@ X-ZeroSettle-Event: contact.opted_out
 - `contact.opted_in`: they texted START or `unstop` (`by: "contact"`), or
   ZeroSettle cleared the opt-out at their request (`by: "zerosettle"`,
   `keyword` and `message_id` null). `opted_out` is `false`.
-- `at` is when it happened. With more than one number, `contact` also
-  carries `line` and `line_id`: the number it came in on (an opt-out still
+- `at` is when it happened. With more than one number or recycling,
+  `contact` also carries `line` and `line_id`: its assignment (an opt-out still
   blocks every number on the account).
 - Retried like a message event (up to 3 retries) and signed the same way;
   `contact.id` stays the same across retries, so dedupe on it. Never
   recorded as the line's `last_delivery`.
 
-## Step 6 — debug
+## Step 6 — debug {#step-6-debug}
 
 `GET /api/imessage/line` → `last_delivery` shows the newest message delivery
 (the final attempt of it): `message_id`, `event`, `url`, `ok`, `status_code`,
 `error` (for example `ConnectionError: …` or `HTTP 500`), `attempts`, `at`.
 The console dashboard shows the same, live, and the
-[live stream](/imessage/live-stream-sse) reports every attempt as a `delivery` event.
+[live stream](/imessage/live-stream-sse) reports the final delivery outcome as one
+`delivery` event after success or after all retries fail, with the total attempt count.
 
 To remove the webhook (this also turns `typing_events` off; `instant_typing`
 stays as it is):
 
-```http
+```
 DELETE /api/imessage/webhook
 ```
 
@@ -301,7 +303,7 @@ curl -s -X DELETE -H "Authorization: Bearer $TOKEN" $BASE/api/imessage/webhook
 # {"ok": true}
 ```
 
-## A complete receiver
+## A complete receiver {#a-complete-receiver}
 
 This is the whole of a working integration: verify, store, auto-reply.
 
@@ -344,3 +346,5 @@ async def webhook(request: Request):
                   headers={"Authorization": f"Bearer {TOKEN}"}, timeout=90)
     return Response(status_code=200)
 ```
+
+---

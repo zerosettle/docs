@@ -1,5 +1,6 @@
 ---
 title: "Authentication"
+tag: "GET"
 ---
 
 Every API call takes a bearer token:
@@ -17,21 +18,20 @@ Authorization: Bearer pt_mcp_…
 
 Tokens are minted in the console (`/imessage`), which calls
 `POST /account/mcp/token` with your Firebase sign-in. `DELETE /account/mcp/token`
-revokes every token on the account.
+revokes the caller's tokens. For the account owner, this also revokes tokens
+their team members made for the account; a team member revokes only their own tokens.
 
 Check that a token works and see your number's state:
 
-```http
+```
 GET /api/imessage/line
 ```
 
-<CodeGroup>
-
-```bash cURL
+```bash
 curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/imessage/line
 ```
 
-```json Response
+```json
 {
   "handle": "+18055550100",
   "phone": "+18055551234",
@@ -50,14 +50,13 @@ curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/imessage/line
 }
 ```
 
-</CodeGroup>
-
 `handle` is the line's own number (the one people text); `phone` is the
-number you were invited on. For Growth, `usage.new_contacts.limit` shows your
-account's daily new-contact allowance. The example shows an allowance of 50.
+number you were invited on. `usage.new_contacts.limit` reports the daily
+new-contact quota configured for the account. The example shows one Growth
+number. Pro is the inbound-only plan.
 `usage.new_contacts.resets_at` is when today's
 new-contact count goes back to 0: the next 3 AM Eastern, in UTC. `profile` is `null` until a name and photo are
-set; `last_delivery` is `null` until the first webhook attempt. An account
+set; `last_delivery` is `null` until the first webhook delivery finishes. An account
 with videos enabled, a line group managed by the hosted AI agent, or past
 credit spending or purchases also gets `ai_credits`, its
 [credits](/imessage/ai-agent#credits). Videos are enabled by default for current and
@@ -65,3 +64,5 @@ future accounts; `"videos": true` appears when enabled. ZeroSettle can set an
 individual account override. A number with
 [group chats](/imessage/group-chats) on (every number, unless ZeroSettle turned them
 off for it) also shows `"group_chats": true`; no other number has the key.
+
+---

@@ -6,11 +6,14 @@ Give customers a support channel that is already on their phone, opens in one
 tap, and shows your name and logo. Replies land in your webhook within a
 second or two, so you can route them to whatever your team already uses.
 
-## Why iMessage for support
+## Why iMessage for support {#why-imessage-for-support}
 
-- **No app to install, no login.** They text, you answer. The thread persists
-  in Messages forever, on every device they own.
-- **Read receipts and typing indicators do the work of a status page.**
+- **No app to install, no login.** They text, you answer in their Messages
+  conversation.
+- **Typing indicators show when a reply is being prepared.** Native read
+  receipts, when the recipient shares them, are available through the
+  [receipt APIs](/imessage/read-messages#delivery-receipts); an absent receipt does
+  not prove that the message is unread.
 - **Reactions.** A 👍 on their message says "seen, on it" without a canned
   reply.
 - **Inbound never uses the new-contact limit.** Anyone who texts you first
@@ -18,7 +21,7 @@ second or two, so you can route them to whatever your team already uses.
   day, sent and received, with known contacts, so a support line scales with
   your customer base.
 
-## Let them start the conversation
+## Let them start the conversation {#let-them-start-the-conversation}
 
 From your app, open Messages with the thread pre-addressed and pre-filled. iOS
 supports a body on the `sms:` URL; if the recipient is an iMessage line, the
@@ -40,10 +43,11 @@ never an email or a secret. A user who deletes the prefilled text is still
 matched by their phone number the second time you talk.
 
 On the web, `sms:+18055550100&body=…` opens Messages on supported Apple
-devices. On Android, use `sms:+18055550100?body=…` to open the SMS app with the body
-filled in. With [SMS fallback](/imessage/send-a-message#sms-fallback), customers can text the same number from either app.
+devices. On Android, use `sms:+18055550100?body=…` to open the SMS app with the
+body filled in. With [SMS access](/imessage/send-a-message#sms-fallback), customers can
+text the same number from either app.
 
-## Route replies to your team
+## Route replies to your team {#route-replies-to-your-team}
 
 Your webhook receives every inbound message. The simplest useful integration
 posts each one into a channel your team already watches, and lets the team
@@ -108,7 +112,7 @@ Register the receiver once with `PUT /api/imessage/webhook` (see
 makes comes back to the same webhook as `message.sent`, so the Slack thread can
 show both sides.
 
-## Threading and identity
+## Threading and identity {#threading-and-identity}
 
 - **The handle is the thread key.** One customer, one phone number, one
   conversation. Store the E.164 handle on the account the first time they
@@ -120,7 +124,7 @@ show both sides.
   and `target_id` pointing at your message. A ❤️ on "Fixed, sorry about that"
   is your CSAT survey.
 
-## Set expectations in the thread
+## Set expectations in the thread {#set-expectations-in-the-thread}
 
 - Your first reply should say who is answering and when to expect the next
   one. If nobody is on shift, say so and tapback the message anyway.
@@ -129,5 +133,7 @@ show both sides.
   send_failed` to the agent verbatim.
 - Do not send automated marketing into a support thread. It is a different
   consent, and it is how support lines get reported as spam.
-- **STOP still applies.** If a customer texts STOP, stop. They can text again
-  to reopen.
+- **STOP still applies.** If a customer texts STOP, stop. They can text START or UNSTOP
+  to opt back in; an ordinary message does not clear the opt-out.
+
+---
