@@ -155,20 +155,16 @@
   },
   "redirects": [
     {
-      "source": "/docs.md",
-      "destination": "https://portal.zerosettle.io/docs.md"
-    },
-    {
-      "source": "/docs/facetime-audio.md",
-      "destination": "https://portal.zerosettle.io/docs/facetime-audio.md"
-    },
-    {
       "source": "/imessage/overview",
       "destination": "/index"
     },
     {
       "source": "/docs",
-      "destination": "/index"
+      "destination": "https://portal.zerosettle.io/docs.md"
+    },
+    {
+      "source": "/docs/facetime-audio",
+      "destination": "https://portal.zerosettle.io/docs/facetime-audio.md"
     },
     {
       "source": "/docs/:slug*",
