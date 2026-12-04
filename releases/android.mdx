@@ -1,0 +1,83 @@
+---
+title: "Android SDK Releases"
+description: "Release notes for zerosettle-android, the native Android/Kotlin SDK."
+---
+
+**Current version: 1.4.0**
+
+Installation: `implementation 'io.zerosettle:zerosettle-android:1.4.0'`
+
+---
+
+## October 2026
+
+<Update label="1.4.0" description="2026-10-27">
+### Identity: analytics user ID, anonymous-to-account merge, and link-token reconcile
+
+Parity with iOS ZeroSettleKit 1.7.0 — the full identity system lands on Android.
+
+- **Feature**: `ZeroSettle.analyticsUserId` — a stable, non-PII identifier for analytics pipelines.
+- **Feature**: `ZeroSettle.trackEvent(type:)` — custom funnel event tracking with the same event types as iOS.
+- **Feature**: `ZeroSettle.reconcile(linkToken)` — reconciles a user's subscription state using a backend-issued link token, with a typed `ReconcileResult` return.
+- **Feature**: Anonymous-to-account merge — calling `identify()` on an anonymous session merges purchase history into the account.
+- **Feature**: Identity switch warning and queue clear — a warning is logged when switching accounts mid-session, and the pending queue is cleared to prevent cross-user data leakage.
+- **Fix**: Identity-link network call is bounded to 5 seconds; only the sent pair is settled on response.
+- **Fix**: Play purchase sync rows for user A are preserved on account switch; other-account purchases are skipped.
+- **Fix**: `IdentityStore.resetForTesting()` clears anonymous state to prevent test isolation failures.
+</Update>
+
+## June 2026
+
+<Update label="1.2.1" description="2026-06-09">
+### Trial mode facts on Product
+
+- **Feature**: `TrialFacts` — exposes trial mode metadata on `Product.trial`. Returns `null` for products whose trial mode is unknown. Mirrors the iOS `ZSTrialFacts` model with `@SerialName` wire format parity.
+</Update>
+
+<Update label="1.2.0" description="2026-06-01">
+### On-screen offer impression tracking
+
+- **Feature**: `ZeroSettle.reportOfferViewed()` — explicit API for recording that an offer was visible.
+- **Feature**: `Modifier.offerImpression()` — Compose modifier that fires an impression event when the composable is ≥50% visible on screen.
+- **Feature**: `BannerVisibility` — utility for computing on-screen fraction in custom layouts.
+- **Feature**: `ImpressionDedupe` — once-per-session gate to prevent duplicate impression events.
+- **Improvement**: `sessionId` included in impression payloads for server-side deduplication.
+</Update>
+
+## May 2026
+
+<Update label="1.1.1" description="2026-05-25">
+### CI publish pipeline and soft deprecation
+
+- **Improvement**: Maven Central publish pipeline now decodes `SIGNING_KEY` in the shell for reliability.
+- **Improvement**: `eclAvailabilityOverride` soft-deprecated; use the server-driven eligibility check instead.
+</Update>
+
+<Update label="1.1.0" description="2026-05-22">
+### Switch & Save developer test mode and Play entitlement transfer
+
+- **Feature**: Switch & Save developer test mode — toggle in-app via sample app or via code for local testing without a real Play subscription.
+- **Feature**: Play-to-web entitlement transfer — `PendingClaim.purchaseToken` enables transferring Play purchase ownership to the current ZeroSettle user.
+- **Feature**: Reconcile owned Play purchases on start — the SDK automatically reconciles Play purchase state at launch.
+- **Feature**: Per-environment publishable keys in the sample app.
+</Update>
+
+<Update label="1.0.0" description="2026-05-21">
+### First Maven Central release: Switch & Save and External Content Links
+
+The first stable release published to Maven Central.
+
+- **Feature**: `ZeroSettle.launchSwitchAndSave()` — presents the Switch & Save web offer flow for Play subscribers migrating to web billing.
+- **Feature**: External Content Link (ECL) support — eligibility check, external transaction token generation, and Custom Tab handoff.
+- **Feature**: Play Billing Library updated to 8.2.1 for ECL API compatibility.
+- **Fix**: Post-purchase fetch uses `transaction_ref` (string ID) instead of integer PK, resolving 404s.
+- **Fix**: Dead bulk-reconcile endpoint call removed (was 400ing on every purchase).
+</Update>
+
+## February 2026
+
+<Update label="0.9.0 → 0.15.0" description="2026-02-13 — 2026-02-25">
+### Early development releases
+
+Pre-1.0 development iterations establishing the Android SDK architecture, Play Billing integration, offer UI components, and foundational model types.
+</Update>

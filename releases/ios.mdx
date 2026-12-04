@@ -1,0 +1,187 @@
+---
+title: "iOS SDK Releases"
+description: "Release notes for ZeroSettleKit, the native iOS/Swift SDK."
+---
+
+**Current version: 1.7.0**
+
+Installation: `pod 'ZeroSettleKit', '~> 1.7.0'`
+
+---
+
+## October 2026
+
+<Update label="1.7.0" description="2026-10-27">
+### Identity: analytics user ID, anonymous-to-account merge, and link-token reconcile
+
+This release ships the full identity system for linking anonymous sessions to authenticated accounts, surfacing an analytics-safe user ID, and reconciling subscription state via a backend-issued link token.
+
+- **Feature**: `ZeroSettle.shared.analyticsUserId` — a stable, non-PII identifier you can pass to your analytics pipeline without exposing the internal user ID.
+- **Feature**: `ZeroSettle.shared.reconcile(linkToken:)` — reconciles a user's subscription state using a one-time link token issued by your server, with typed `ReconcileResult` errors.
+- **Feature**: Anonymous-to-account merge — when `identify(.user(...))` is called on a session that started anonymous, ZeroSettle merges the anonymous purchase history into the account automatically.
+- **Feature**: `switchedToAccount` event on identity state stream — signals when an anonymous session is promoted to a full account.
+- **Fix**: Identity-link network call is now bounded to 5 seconds with a hard deadline; the newest in-flight identity pair wins on concurrent calls.
+- **Fix**: `analyticsUserId` is now included in funnel event impressions for consistent attribution.
+</Update>
+
+<Update label="1.6.2" description="2026-10-15">
+### StoreKit reconcile payload improvements
+
+- **Improvement**: Slim StoreKit reconcile payload — one entry per subscription status, dropping foreign tokens to reduce payload size.
+- **Fix**: `reconcile` now falls back per original transaction ID rather than per subscription group, correcting edge-case ownership conflicts.
+</Update>
+
+## September 2026
+
+<Update label="1.6.1" description="2026-09-08">
+### Safari browser checkout swipe-dismiss fix
+
+- **Fix**: Resuming the browser checkout when the payment sheet is swiped away now correctly restores state rather than leaving the checkout in a stalled state.
+- **Fix**: Privacy manifest is now correctly shipped to CocoaPods consumers (was previously missing from the podspec).
+</Update>
+
+## August 2026
+
+<Update label="1.6.0" description="2026-08-19">
+### A/B experiment support, StoreKit purchase recording, and privacy manifest
+
+- **Feature**: Experiment framework — the SDK now accepts a `storefront` parameter on product fetch and routes checkout to the variant specified by `checkout_route` from the backend experiment config.
+- **Feature**: `ZeroSettle.shared.recordStoreKitPurchase(_:)` — manually records a StoreKit transaction for apps that handle their own StoreKit flow but want ZeroSettle entitlement and analytics tracking.
+- **Feature**: Privacy manifest (`PrivacyInfo.xcprivacy`) — bundled so adopters satisfy App Store privacy reporting requirements without declaring SDK data use manually.
+- **Fix**: Experiment 410 recovery — re-initializes the experiment state rather than leaving the SDK in a degraded state.
+- **Fix**: Legacy cached-secret guard and variant-aware cache key for the experiment config cache.
+</Update>
+
+## June 2026
+
+<Update label="1.5.2" description="2026-06-10">
+### Apple external-purchase token auto-mint
+
+- **Feature**: `ExternalPurchaseTokenProvider` — region-gated, automatically mints an Apple external-purchase token at checkout initiation for App Store compliance in eligible regions.
+- **Feature**: App Store storefront is now forwarded on checkout initiation for region-aware pricing.
+- **Fix**: Token minting is correctly gated to user-initiated checkouts and respects a mint timeout.
+</Update>
+
+<Update label="1.5.1" description="2026-06-09">
+### Trial mode facts on ZSProduct
+
+- **Feature**: `ZSTrialFacts` — exposes trial mode metadata (`isAuthHold`, `durationDays`) on `ZSProduct.trial`. Returns `nil` for products whose trial mode is unknown or not applicable.
+</Update>
+
+<Update label="1.5.0" description="2026-06-01">
+### On-screen offer impression tracking
+
+- **Feature**: `ZeroSettle.shared.reportOfferViewed()` — explicit API for headless integrators to record that an offer was visible to the user.
+- **Feature**: `.offerImpression()` SwiftUI modifier — automatically fires an impression event when the attached view is ≥50% visible on screen.
+- **Feature**: `OfferImpressionInteraction` — UIKit API for the same behavior.
+- **Feature**: `ZeroSettle.shared.currentOffer` — synchronous accessor for the currently resolved offer.
+- **Improvement**: Per-launch `sessionId` for impression deduplication; impressions fire at most once per session per offer.
+</Update>
+
+## May 2026
+
+<Update label="1.4.1" description="2026-05-25">
+### Bulk StoreKit reconcile chunking
+
+- **Fix**: Bulk StoreKit reconcile payload is now chunked to stay under `DATA_UPLOAD_MAX`, preventing upload failures on accounts with many transactions.
+</Update>
+
+<Update label="1.4.0" description="2026-05-21">
+### UserOffer data fields, checkout improvements
+
+- **Feature**: `UserOffer.OfferData` gains `maxSubscriptionDays`, `source`, and `rolloutPercent` fields for richer offer logic.
+- **Fix**: Product ID lookup is now case-insensitive across all three lookup sites.
+- **Fix**: Swipe-dismiss now correctly surfaces `.cancelled` to the caller rather than dropping the result.
+- **Fix**: `CheckoutSheet.present` and modifiers fall back to the identified user when no explicit user override is set.
+</Update>
+
+<Update label="1.3.2 → 1.3.6" description="2026-05-08 — 2026-05-11">
+### Patch releases: Apple Pay primitives and checkout stability
+
+- **Feature**: Apple Pay native-pay primitives exposed for direct StoreKit integration.
+- **Fix**: Various checkout presentation reliability fixes — layer ordering, dismissal edge cases, and scroll behavior.
+- **Improvement**: Diagnostic logs removed from production builds.
+</Update>
+
+<Update label="1.3.0" description="2026-05-03">
+### Deferred checkout mode, PendingClaim, and subscription state reconciler
+
+This is a significant release that rearchitects the checkout flow and adds proactive subscription state management.
+
+- **Feature**: Deferred checkout mode — `initiateCheckout` and `initiateCheckoutBatch` now point to `/checkout-configs/` and `/checkout-configs/batch/`, returning a `deferredMode` flag that drives a finalize-on-tap flow for faster sheet presentation.
+- **Feature**: `PendingClaim` — surfaces claims that are in-flight (e.g., mid-transfer Play purchases) so your UI can show appropriate loading states.
+- **Feature**: `SubscriptionStateReconciler` — runs at launch and on `Transaction.updates` to proactively reconcile server and local StoreKit state.
+- **Feature**: `Configuration.sdkVersion` constant and `X-ZS-SDK-Version` header on all requests for server-side diagnostics.
+- **Feature**: `CheckoutFailure` public enum for typed error handling in `onCheckoutFailure` callbacks.
+- **Fix**: `SFSafariViewController` is now layered over the sheet rather than replacing it, preventing dismissal races.
+- **Improvement**: MIGRATING.md and refreshed quick-start docs.
+</Update>
+
+## April 2026
+
+<Update label="1.2.1 → 1.2.5" description="2026-04-26 — 2026-05-03">
+### Patch releases: identity API and CocoaPods fixes
+
+- **Breaking** (1.2.1): `identify(userId:name:email:)` string overload removed — use `identify(_ identity:)` with the `Identity` enum.
+- **Feature** (1.2.1): `identify(_ identity:)` takes an `Identity` enum value for type-safe user identification.
+- **Feature** (1.2.1): `transferStoreKitOwnershipToCurrentUser` replaces `claimEntitlement` (old name removed).
+- **Fix** (1.2.5): CocoaPods single-module build guard for `ZeroSettleCore` imports.
+</Update>
+
+<Update label="1.2.0" description="2026-04-22">
+### UserOffer client, demo mode, and entitlement reliability fixes
+
+- **Feature**: `UserOffer` client — opt-in consumption of `/v1/iap/user-offer/` for server-driven offer configuration.
+- **Feature**: `ZSDemoMode` enum (`.off` / `.migration` / `.upgrade`) replaces the boolean demo toggle for more precise testing.
+- **Feature**: `claimEntitlement(productId:userId:)` public API for headless ownership transfer.
+- **Feature**: `appAccountToken` derivation using UUIDv5 for consistent StoreKit attribution across reinstalls.
+- **Fix**: Local StoreKit entitlements are now filtered by server `owned=true` to prevent phantom entitlements.
+- **Fix**: Consumable tokens are credited after web checkout via `.checkoutSheet`.
+- **Fix**: Entitlement fallbacks are now preserved across `restoreEntitlements`.
+- **Fix**: Subscription monitor refreshes on app foreground.
+</Update>
+
+<Update label="1.1.1 → 1.1.5" description="2026-04-11 — 2026-04-14">
+### Patch releases: checkout stability and StoreKit attribution
+
+- **Feature**: `appAccountToken` is set on StoreKit purchases for ASSN webhook identity resolution.
+- **Fix**: CTA spinner reset after sheet checkout to prevent infinite loading state.
+- **Fix**: Product ID included in checkout failure errors for easier debugging.
+- **Improvement**: `ZSOfferManager` hardened with logging, deduplication, and access-level corrections.
+</Update>
+
+<Update label="1.1.0" description="2026-04-09">
+### Unified offer system: OfferTipView and ZSOfferManager
+
+- **Feature**: `OfferTipView` — drop-in SwiftUI view that renders the active migration or upgrade offer, backed by `ZSOfferManager`.
+- **Feature**: `ZSOfferManager` — unified offer lifecycle manager handling evaluation, presentation, and state tracking.
+- **Feature**: Inline WebView checkout ported into `OfferTipView` so offers can present a full checkout without navigating away.
+- **Feature**: Auto-adopt server display copy in `ZSMigrateTipView`.
+- **Fix**: Skip migration offer when the user has no active StoreKit subscription.
+- **Fix**: Remove fast path that presented checkout without a transaction ID.
+</Update>
+
+<Update label="1.0.2 → 1.0.34" description="2026-02-23 — 2026-04-07">
+### Patch series: checkout reliability, offer management, and SDK hardening
+
+Eighteen patch releases addressing checkout presentation stability, offer evaluation correctness, StoreKit sync, and performance improvements. Highlights:
+
+- **Fix**: Multiple checkout presentation fixes — detent tracking, scrim layering, scroll behavior, and bottom inset handling.
+- **Fix**: Preloaded payment intents and WebViews are purged on logout to prevent cross-user attribution.
+- **Fix**: Bootstrap single-flight gating for concurrent `configure()` calls on the same user ID.
+- **Improvement**: `[DIAG]` diagnostic logs promoted to `.error` level for easier production debugging, then stripped before final release.
+</Update>
+
+## February 2026
+
+<Update label="1.0.0" description="2026-02-03">
+### Initial stable release
+
+First production-ready release of ZeroSettleKit. Provides configuration, product catalog, payment sheet presentation, entitlement management, and subscription lifecycle APIs for iOS apps.
+</Update>
+
+<Update label="0.2.0 → 0.13.0" description="2026-02-10 — 2026-02-22">
+### Early development releases
+
+Pre-1.0 development iterations establishing the core SDK architecture, StoreKit integration, networking layer, and foundational model types.
+</Update>

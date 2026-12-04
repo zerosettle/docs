@@ -1,0 +1,107 @@
+---
+title: "Flutter Plugin Releases"
+description: "Release notes for the zerosettle Flutter plugin."
+---
+
+**Current version: 1.9.0**
+
+Installation: add `zerosettle: ^1.9.0` to your `pubspec.yaml`.
+
+---
+
+## October 2026
+
+<Update label="1.9.0" description="2026-10-27">
+### Identity pass-throughs: analyticsUserId, reconcile, and getCurrentUserId
+
+Parity with ZeroSettleKit 1.7.0 and ZeroSettle-Android 1.4.0.
+
+- **Feature**: `ZeroSettle.instance.analyticsUserId` — Dart bridge for the non-PII analytics user ID exposed by both native SDKs.
+- **Feature**: `ZeroSettle.instance.reconcile(linkToken)` — reconciles subscription state using a backend-issued link token; returns a typed `ReconcileResult`.
+- **Feature**: `ZeroSettle.instance.getCurrentUserId()` now reads from the native SDK rather than caching locally, ensuring it reflects mid-session identity switches.
+- **Feature**: `switchedToAccount` event surfaced on the checkout events stream.
+- **Feature**: Android pass-through for `trackEvent` and `analyticsUserId`.
+- **Fix**: `identify()` correctly catches and re-throws errors from the native layer.
+</Update>
+
+## June 2026
+
+<Update label="1.7.0" description="2026-06-10">
+### Trial facts on Product
+
+- **Feature**: `TrialFacts` Dart model and `Product.trial` field — exposes trial mode metadata on products from both iOS and Android. Returns `null` when trial mode is unknown.
+- **Improvement**: iOS bridge omits the `trialDuration` key when nil, matching the existing `toFlutterMap` convention for optional fields.
+</Update>
+
+<Update label="1.6.0" description="2026-06-01">
+### OfferImpression widget and reportOfferViewed bridge
+
+- **Feature**: `OfferImpression` wrapper widget — wraps any child widget and automatically reports an offer impression when the widget is on-screen. Bridges to the native `Modifier.offerImpression()` (Android) and `.offerImpression()` modifier (iOS).
+- **Feature**: `ZeroSettle.instance.reportOfferViewed()` — explicit Dart bridge for headless offer impression reporting.
+</Update>
+
+<Update label="1.5.1" description="2026-05-25">
+### CI publish pipeline
+
+- **Improvement**: Automated pub.dev publish on tag push with OIDC authentication.
+- **Improvement**: `setEclAvailabilityOverride` soft-deprecated.
+</Update>
+
+<Update label="1.5.0" description="2026-05-22">
+### Android parity sweep and Switch & Save test mode
+
+- **Feature**: `PendingClaim.purchaseToken` — surfaces the Play purchase token for ownership transfer flows on Android.
+- **Feature**: `ClaimEntitlementSheet` — example UI for the Play-to-ZeroSettle ownership transfer flow.
+- **Feature**: Android `PendingClaim` stream now emits `purchaseToken`.
+- **Improvement**: `transferPlayOwnershipToCurrentUser` signature aligned to `(productId)` for consistency with the iOS API.
+</Update>
+
+<Update label="1.4.0" description="2026-05-21">
+### Android offer evaluation and cross-platform example app
+
+- **Fix**: Android `OfferManager.evaluate()` now correctly triggers so offers surface to users.
+- **Improvement**: Example app cross-platform store UI aligned and annotated; `presentPaymentSheet` marked as intentionally iOS-only.
+- **Improvement**: Unknown `PendingAction` types are skipped rather than causing a crash.
+</Update>
+
+<Update label="1.3.4" description="2026-05-08">
+### OfferManager headless API and static dismissed-state helpers
+
+- **Feature**: `OfferManager` Dart handle — a headless API for controlling the offer lifecycle from Dart without embedding `OfferTipView`.
+- **Feature**: Static `dismissed` state helpers for `OfferManager` and `MigrationManager`.
+- **Feature**: `OfferManager` state stream via `Combine`/`StreamController` for reactive UI.
+</Update>
+
+## April 2026
+
+<Update label="1.3.0 → 1.3.2" description="2026-04-10 — 2026-05-08">
+### ZeroSettleKit 1.3.0 parity: identity API, deferred checkout, and 10 new primitives
+
+- **Feature**: `ZeroSettle.instance.identify(identity)` — userId-less identity API replacing `identify(userId:)`.
+- **Feature**: Six previously missing 1.3.0 primitives bridged: `setBaseUrlOverride`, `purchaseViaStoreKit`, `transferStoreKit`, and others.
+- **Feature**: Apple Pay primitives bridged (1.3.2).
+- **Feature**: `MigrationManager` Dart handle with `onCheckoutFailure` stream.
+- **Feature**: Five new `ZSException` subtypes for 1.3.0 error codes.
+- **Feature**: `CheckoutFailure` model in Dart.
+- **Improvement**: `userId`-taking method overloads deprecated.
+</Update>
+
+<Update label="1.1.0" description="2026-04-10">
+### ZeroSettleKit 1.1.0 parity
+
+- **Improvement**: Plugin dependency pinned to `ZeroSettleKit ~> 1.1.0` to track the unified offer system.
+</Update>
+
+<Update label="1.0.1 → 1.0.3" description="2026-04-01 — 2026-04-07">
+### Initial stable releases
+
+First pub.dev releases of the Flutter plugin, tracking ZeroSettleKit 1.0.32 through 1.0.34.
+</Update>
+
+## February 2026
+
+<Update label="0.2.0 → 0.12.0" description="2026-02-10 — 2026-02-27">
+### Early development releases
+
+Pre-1.0 development iterations establishing the Flutter plugin architecture, MethodChannel and EventChannel bridges, Dart model layer, and foundational widget bindings.
+</Update>

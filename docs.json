@@ -21,6 +21,16 @@
   "navigation": {
     "groups": [
       {
+        "group": "SDK Releases",
+        "pages": [
+          "releases/index",
+          "releases/ios",
+          "releases/android",
+          "releases/flutter",
+          "releases/react-native"
+        ]
+      },
+      {
         "group": "Getting started",
         "pages": [
           "index",
