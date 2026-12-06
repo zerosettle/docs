@@ -11,18 +11,12 @@ different in a group.
 
 ## Availability {#availability}
 
-Group chats are **on for every number**, current and new; there is nothing
-to request or switch on. A number with them on shows `"group_chats": true`
-in `GET /api/imessage/line` (and on its entry in `lines`). ZeroSettle can
-turn them off for an individual number; such a number has no `group_chats`
-key at all, and nothing it returns changes. On a number without them:
-
-- every group call (creating a group, sending or typing with `chat_id`,
-  updating or leaving a group, reacting or replying to a group message) is
-  refused with `403 group_chats_not_enabled` ("Group chats are not enabled
-  on this number."), and nothing is sent;
-- messages people send in a group that includes the number are not reported
-  as group messages: they carry no `chat_id`.
+iMessage group chats are included with **every number on every plan**.
+There is no setting to enable or disable them. `GET /api/imessage/line`
+reports `"group_chats": true` for the account and each entry in `lines`.
+Incoming group messages carry a `chat_id` that identifies the conversation
+and a `handle` that identifies the sender. To reply to everyone, pass the
+message's `chat_id` to `POST /api/imessage/send`.
 
 A line that requires an update to support group chats answers
 `409 client_update_required` without sending. Try again after the update.
@@ -57,7 +51,7 @@ Content-Type: application/json
   Messages shows the members' names.
 - `line_id` / `line` (optional, an account with
   [more than one number](/imessage/your-imessage-number#choosing-the-line)): the
-  number that creates the group. It must have group chats on.
+  number that creates the group.
 
 Every member is checked before the group is created, and nothing is
 sent if any check fails:
@@ -133,9 +127,9 @@ GET /api/imessage/groups
              "created_at_ms": 1757400200000, "updated_at_ms": 1757400200000}]}
 ```
 
-Every group on your numbers that have group chats on (with `line` and
-`line_id` when you have several numbers). `name` is `null` when the group has
-none. Groups your number has left are not listed.
+The response lists groups across all your numbers. Each group includes
+`line` and `line_id` when you have several numbers. `name` is `null` when
+the group has none. Groups your number has left are not listed.
 
 **Messages.** A group message has the same shape as any other, plus
 `chat_id`; a 1:1 message never has the key:
@@ -289,9 +283,7 @@ It carries the whole group, so keep the one with the newest `updated_at_ms`.
 
 ## MCP {#mcp}
 
-When at least one of your numbers has group chats on, the
-[MCP](/imessage/mcp) connector adds them too (an account without them sees the same
-tools as before):
+The [MCP](/imessage/mcp) connector supports group chats for every number.
 
 | Tool | Arguments | Does |
 |---|---|---|
@@ -308,7 +300,6 @@ tools as before):
 
 | HTTP | `code` | Meaning | What to do |
 |---|---|---|---|
-| 403 | `group_chats_not_enabled` | A group call on a number without group chats. Nothing was sent. | Group chats are on for every number; contact ZeroSettle support, which may have turned them off for this one. |
 | 404 | `unknown_chat` | No line on your account has that `chat_id`. Nothing was sent. | Use a `chat_id` from `GET /api/imessage/groups` or a message. |
 | 409 | `client_update_required` | This line requires an update to support group chats. Nothing was sent. | Try again after the update. |
 | 403 | `recipient_opted_out` | A member (or a member you are adding) has an active opt-out. `error.handle` says who. | Remove them from the group, or leave it. |

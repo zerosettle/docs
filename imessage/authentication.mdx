@@ -39,6 +39,7 @@ curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/imessage/line
   "has_webhook_secret": true,
   "typing_events": false,
   "instant_typing": true,
+  "group_chats": true,
   "profile": {"name": "Example App", "has_photo": true, "updated_at": "2026-09-01T12:00:00+00:00"},
   "last_delivery": {"message_id": 42, "event": "message.received", "url": "https://example.com/webhook",
                     "ok": true, "status_code": 200, "attempts": 1, "error": null, "at": "…"},
@@ -61,8 +62,7 @@ with videos enabled, a line group managed by the hosted AI agent, or past
 credit spending or added credits also gets `ai_credits`, its
 [credits](/imessage/ai-agent#credits). Videos are enabled by default for current and
 future accounts; `"videos": true` appears when enabled. ZeroSettle can set an
-individual account override. A number with
-[group chats](/imessage/group-chats) on (every number, unless ZeroSettle turned them
-off for it) also shows `"group_chats": true`; no other number has the key.
+individual account override for videos. Every number supports
+[iMessage group chats](/imessage/group-chats) and reports `"group_chats": true`.
 
 ---

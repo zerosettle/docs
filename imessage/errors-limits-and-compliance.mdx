@@ -59,7 +59,6 @@ A failed send or reaction keeps its `record` (the stored row with
 | 502 | `agent_unavailable` | `POST /api/imessage/agent/start` with `first_message_enabled: false`: the agent couldn't write the opening text just now. Nothing was sent. | Try again, or turn `first_message` back on. |
 | 404 | `unknown_line` | The `line_id` or `line` given is not one of your account's lines. | Use an `id` (or `number`) from `lines` in `GET /api/imessage/line`. |
 | 404 | `unknown_group` | The `group` (or `group_id`) given is not one of your account's line groups. | Use a `group_id` from `lines` in `GET /api/imessage/line`. |
-| 403 | `group_chats_not_enabled` | A [group chat](/imessage/group-chats) call on a number without group chats. Nothing was sent. | Group chats are on for every number; contact ZeroSettle support, which may have turned them off for this one. |
 | 404 | `unknown_chat` | No line on your account has that `chat_id`. Nothing was sent. | Use a `chat_id` from `GET /api/imessage/groups`. |
 | 409 | `client_update_required` | A group chat call to a line that requires an update to support group chats. Nothing was sent. | Try again after the update. |
 | 400 | `invalid_code` | [Adding a line](/imessage/your-imessage-number#add-a-line) with a discount code that isn't valid. | Check the code, or leave it out. |

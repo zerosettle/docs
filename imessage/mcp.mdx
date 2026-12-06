@@ -75,11 +75,10 @@ same selector as the REST `line_id` / `line` (see
 `set_profile` and the agent tools it means that line's group, and `group` (a
 `group_id`) names the group directly.
 
-When one of your numbers has [group chats](/imessage/group-chats) on,
-`send_imessage`, `list_messages` and `show_typing` also take `chat_id`, and
-`create_group_chat`, `list_group_chats` and `update_group_chat` are added
-(see [Group chats](/imessage/group-chats#mcp)). Otherwise the tools are exactly the
-ones above.
+Every number supports [group chats through MCP](/imessage/group-chats#mcp).
+`send_imessage`, `list_messages` and `show_typing` accept `chat_id`.
+Use `create_group_chat`, `list_group_chats` and `update_group_chat` to
+manage your groups.
 
 Tapbacks, name-and-photo sharing, contact lookup, videos, and attachments
 are REST only (`/api/imessage/reactions`, `/profile/share`, `/videos`,
