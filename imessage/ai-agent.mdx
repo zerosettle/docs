@@ -310,16 +310,16 @@ it can be watched (free when fewer are left). See
 - **How many.** A new account gets **500 free** on Pro and **1,000** on
   Growth, once, for the whole account: every number shares them. Upgrading
   from Pro to Growth adds the difference (500). They never expire and don't
-  refill; packs you buy never expire either and are used after the free
+  refill; packs you add never expire either and are used after the free
   ones. (Until October 26, 2026 the free credits refilled each billing
   month; what an account had left then stays.)
 - **Where you see them.** When videos are enabled (the default for current
   and future accounts), a line group is managed by the agent, or the account
-  ever spent or bought credits,
+  ever spent or added credits,
   `ai_credits` comes with `GET` and `PUT /api/imessage/agent` (MCP
   `get_agent` and `set_agent`), `GET /api/imessage/line` and MCP `get_line`,
   and the live stream sends an `ai_credits` event when they run low, run
-  out, or you buy more. In the console's right sidebar, open **Messaging**,
+  out, or you add more. In the console's right sidebar, open **Messaging**,
   pick a sender if prompted, and select **Managed by AI Agent**. The
   **Credits** box shows the account's shared balance and usage. If your
   own agent answers, you can check credits here while it keeps answering.
@@ -331,14 +331,23 @@ it can be watched (free when fewer are left). See
   ```
 
   `left` is `included_left` (what is left of the free `allowance`) plus
-  `purchased_left` (bought); `used` counts this billing month's. `status` is
-  `ok`, `low` (20% of the free ones or less left, and none bought) or
+  `purchased_left` (added with packs, auto top-up or monthly credits); `used`
+  counts this billing month's. `status` is
+  `ok`, `low` (20% of the free ones or less left, and none added) or
   `exhausted`. `resets_at` is always `null`: nothing refills (it is kept for
   older clients).
-  `buy_url` opens **Buy credits** in the console.
+  `buy_url` opens **Add credits** in the console.
 - **Running low.** The sender's **Credits** box flags a low or exhausted
   balance.
-- **At zero** the agent goes quiet until you buy more: no "…"
+- **Low-credit emails.** The account owner is emailed when credits fall
+  under 100, when they run out, and when at the recent pace they will run
+  out within 3 days. Each is sent once each time credits are added and then
+  used down, and the under-100 and pace warnings share that turn, so you get
+  one of them, not both. Under **Settings**, **Credits**, **Low-credit
+  emails** the owner changes the number and the days, switches any of the
+  three off and adds up to 3 more addresses to copy. Each email links to
+  **Add credits**, and says so when auto top-up is paused and why.
+- **At zero** the agent goes quiet until you add more: no "…"
   and no answer, a `once` trigger waits a day and a `daily` one skips the
   day. Their texts still arrive in the
   inbox, and it doesn't catch up on them afterwards: the next text they send
@@ -368,11 +377,41 @@ it can be watched (free when fewer are left). See
   (a `daily` one skips the day), and `POST /api/imessage/agent/start`
   with `first_message_enabled: false` answers `429 agent_call_limit` (wait
   `error.retry_after_s`).
-- **Buying more.** In **Credits**, choose **Buy credits**, pick
+- **Adding more.** In **Credits**, choose **Add credits**, pick
   **100 for \$10**, **1,000 for \$50** or **5,000 for \$200**, and pay on Stripe's page.
-  The credits are added when you return or when Stripe confirms payment.
-  To hand this sender's conversations back to your server, select
-  **Managed by API** under **Who answers** and confirm **Switch to API**.
+  The credits are added when you return or when Stripe confirms payment. A
+  discount code applies to the 1,000 and 5,000 packs only.
+- **Auto top-up.** The account owner can have a pack added when credits run
+  low. It is off until the owner turns it on, under **Settings**, **Credits**,
+  **Auto top-up** or from **Add credits**. The owner chooses the number it adds
+  under (from 10 up to the pack's size), the pack (**1,000 for \$50** or
+  **5,000 for \$200**) and, if wanted, a monthly limit of 1 to 20 top-ups. Turning it on is the agreement
+  to charge the card shown (the card on the line's subscription, unless the
+  owner confirms another) each time, and the button says what it will charge.
+  Every charge is emailed as a receipt. The limit counts a calendar month in UTC; when one more top-up would pass it, auto top-up pauses
+  until the month ends, and the owner is emailed. If the card is declined we try
+  once more the next day, and a second decline in a row turns auto top-up off. A
+  card the bank cannot use, or one that needs the bank's approval, pauses it
+  until the owner confirms a card. Each of these is emailed. While the line's
+  subscription is paused nothing is charged, and auto top-up carries on when it
+  resumes; if the line ends, auto top-up turns off. A team member can see it but
+  not change it.
+- **Monthly credits.** The account owner can instead add 1,000 credits a month
+  for **\$40** or 5,000 for **\$160**, 20% under the packs, from **Add credits**
+  (**Monthly**) or **Settings**, **Credits**, **Monthly credits**. It is its own
+  subscription, charged to the card on the line's subscription on its own date,
+  and its credits never expire. They are added when each month's payment
+  succeeds. Cancel it in the same place and it stops at the end of the month
+  already paid; the credits you have stay. While the line's subscription is
+  paused, monthly credits pause with it: nothing is charged or added, and it
+  carries on when the line resumes. If a payment fails, the owner is emailed a
+  link to pay the invoice. Discount codes do not apply to it.
+- **Disputed charges.** If an auto top-up or monthly credits charge is disputed
+  with the card's bank, auto top-up turns off and monthly credits are cancelled
+  at once for that account, and the owner is emailed. Credits already added
+  stay. To use auto top-up again, the owner turns it on and confirms a card.
+- **Handing back.** To hand this sender's conversations back to your server,
+  select **Managed by API** under **Who answers** and confirm **Switch to API**.
 
 ## Set it up with your AI agent {#set-it-up-with-your-ai-agent}
 

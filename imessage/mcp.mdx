@@ -65,7 +65,7 @@ number yet can call the first two):
 |---|---|---|
 | `get_agent` | — | Same as `GET /api/imessage/agent`: who answers (`managed_by`) and the agent's settings, with `ai_credits` under the same visibility rules as `get_line`. |
 | `set_agent` | `managed_by?`, `business_context?`, `first_message?`, `first_message_enabled?`, `goal?`, `goal_enabled?`, `link?`, `triggers?`, `timezone?` | Same as `PUT /api/imessage/agent`: only what you pass changes. |
-| `start_conversation` | `to`, `name?` | Same as `POST /api/imessage/agent/start`: the agent opens the conversation (an error result, with the buy link, when the account is out of [credits](/imessage/ai-agent#credits)). |
+| `start_conversation` | `to`, `name?` | Same as `POST /api/imessage/agent/start`: the agent opens the conversation (an error result, with the link to add credits, when the account is out of [credits](/imessage/ai-agent#credits)). |
 
 An account with more than one number also sees an optional `line` argument
 on `send_imessage`, `show_typing`, `list_conversations`, `list_messages` and
