@@ -42,8 +42,10 @@ cloudflared tunnel --url http://localhost:8100
 ngrok http 8100
 ```
 
-Either prints an `https://…` URL. Plain `http://` is accepted only for
-`localhost` / `127.0.0.1` (useful when the server itself runs on your machine).
+Either prints an `https://…` URL. Only `https://` URLs on a public address
+are accepted: `http://`, `localhost`, private networks and link-local
+addresses are refused (your receiver is reached from ZeroSettle's servers, so
+a tunnel is how a local machine gets a public URL).
 
 ## Step 2 — register it {#step-2-register-it}
 

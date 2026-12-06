@@ -147,7 +147,7 @@ for videos and FaceTime Audio, credits:
   Inbound typing events are delivered once with no retries.
 - Inbound latency: about 1–2 s from the line receiving a text to your webhook.
   Inbound is pushed; nothing polls for it, so inbound never delays a send.
-- Webhook: HTTPS only (HTTP for localhost), 10 s timeout, 3 retries, no redirects
+- Webhook: HTTPS only to a public address (no localhost, private or link-local hosts), 10 s timeout, 3 retries, no redirects
   followed.
 
 ## Message retention and HIPAA {#message-retention-and-hipaa}
