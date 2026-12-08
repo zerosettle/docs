@@ -157,8 +157,10 @@ conversation, next to the 1:1 ones:
 
 Branch on `chat_id`: when it is present, the entry is a group and `handle`
 is its chat id. A group your number has left (or was removed from) is still
-listed with its messages, with `"left": true`; nothing can be sent into it
-(`404 unknown_chat`). `DELETE /api/imessage/conversations/{handle}` with an
+listed with its messages, with `"left": true`. Sends from that line return
+`404 unknown_chat` until a participant explicitly adds the number back.
+Messages, roster updates, and changes to the group name or photo leave that
+restriction in place. `DELETE /api/imessage/conversations/{handle}` with an
 encoded chat id deletes that group's stored messages; like a 1:1 delete, nothing is
 unsent and nobody in the group is told.
 
@@ -249,7 +251,9 @@ Group messages arrive as the same events as 1:1 ones (`message.received`,
 a new group photo are stored as a message of `kind: "group_event"` and
 delivered as their own event, `group.event` (never `message.received`, so an
 auto-responder that acts only on `message.received` never answers one). The
-body has `message` like every message event. `handle` is who did it, `text`
+body has `message` like every message event. Its `handle` identifies the actor
+when available. It is an empty string if Messages omits the actor on removal
+of your number. The `text` field
 says what happened, and `group_event` has the details:
 
 ```json
@@ -260,9 +264,11 @@ says what happened, and `group_event` has the details:
 ```
 
 `group_event.type` is `renamed` (with `name`), `member_added` or
-`member_removed` (with `handle`, the member added or removed; without
-`handle`, **your number** was removed: the group is then left, as with
-`/groups/leave`), `member_left`, or `photo_changed`.
+`member_removed` (with `group_event.handle` identifying the affected member),
+`member_left`, or `photo_changed`. A `member_removed` event without
+`group_event.handle` means **your number was removed**. The group is then left,
+as with `/groups/leave`. An explicit invitation back produces a `member_added`
+event for your line.
 
 ```
 X-ZeroSettle-Event: group.event
