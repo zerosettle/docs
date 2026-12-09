@@ -759,7 +759,7 @@ its `id`.
 | `409` | `video_unsupported` | A video when videos are disabled for the account, or the line requires an update to send videos. Nothing was sent, stored or charged. |
 | `402` | `ai_credits_exhausted` | A video when the account has fewer [credits](/imessage/ai-agent#credits) than it needs (1 per 3 MB; `error.needed` says how many, `left` and `buy_url` as for the agent). Nothing was sent. |
 | `502` | `send_failed` | The line could not decode the audio or image, or the line couldn't download or send the video (`message` says so; a video's credits come back). Re-encode as `m4a`/`wav` or `jpg`/`png`, or retry the video. |
-| `429` | `new_contact_limit` | A voice message, photo or video to a new number counts as a new contact like a text does. Wait `retry_after_s`. |
+| `429` | `new_contact_limit` | A voice message, photo or video to a new number counts as a new contact like a text does. Wait `retry_after_s`, except for a free trial's `window: "trial"`, which has none: adding a card lifts it. |
 | `404` | `not_found` | `GET …/{id}/audio`, `…/{id}/image`, `…/{id}/video` or `…/{id}/video/poster` for a message that has no stored file of that kind (wrong kind, `audio` / `image` / `video` is `null`, no poster yet, or no such message); `GET /api/imessage/videos/{id}`, or a `video_id` on `POST /api/imessage/send` or `/broadcast`, that isn't one of your uploads (nothing was sent). |
 | `503` | `unavailable` | Video storage is briefly unavailable (an upload, a video send or a `/video` fetch). Nothing was sent or charged. Retry in a minute. A `/video` fetch also answers `503` with `Retry-After` while a received video's file is still on its way from the line: ask again after that many seconds. |
 

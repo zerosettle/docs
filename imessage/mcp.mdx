@@ -24,8 +24,8 @@ Use `/mcp?integrations=hubspot` to also enable the optional
 no_conversation`, and a sign-up that finds no free number — comes back as a
 text result with `isError: true` rather than an HTTP error. The exceptions
 are the sending limits (`429 new_contact_limit`, `daily_limit`,
-`monthly_limit`): they stay HTTP 429 with `Retry-After`, as in the REST API,
-so wait and retry later. `get_line`,
+`monthly_limit`): they stay HTTP 429, with `Retry-After` when waiting helps, as in the REST API,
+so wait and retry later when it is given. `get_line`,
 `sign_up`, `set_profile`, `send_test_message`, `subscribe`, and `read_docs`
 work before the subscription; the rest need an active one.
 

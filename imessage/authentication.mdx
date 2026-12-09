@@ -12,7 +12,7 @@ Authorization: Bearer pt_mcp_…
 | Status | Meaning |
 |---|---|
 | `401` | Missing, invalid, or revoked token. |
-| `402` | The line's subscription is not active. Subscribe (or resubscribe) in the console. (From `POST /api/imessage/agent/start` or a video send it can also be `ai_credits_exhausted`: the account is out of [credits](/imessage/ai-agent#credits).) |
+| `402` | The line's subscription is not active. Subscribe (or resubscribe) in the console. A free trial that ended without a card keeps read access to its own line, conversations and messages, through the console or an API key; every write answers 402 until a card is added. (From `POST /api/imessage/agent/start` or a video send it can also be `ai_credits_exhausted`: the account is out of [credits](/imessage/ai-agent#credits).) |
 | `403` | Valid token, but the account has no iMessage number (or you called a non-iMessage route with an iMessage token). |
 | `422` | Body failed validation; `error.fields` lists each offending field with a message. |
 

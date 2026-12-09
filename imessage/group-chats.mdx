@@ -267,8 +267,12 @@ says what happened, and `group_event` has the details:
 `member_removed` (with `group_event.handle` identifying the affected member),
 `member_left`, or `photo_changed`. A `member_removed` event without
 `group_event.handle` means **your number was removed**. The group is then left,
-as with `/groups/leave`. An explicit invitation back produces a `member_added`
-event for your line.
+as with `/groups/leave`. An explicit invitation back restores sending access
+and produces a `member_added` event for your line. When Messages confirms
+your line is back in the group
+without recording who invited it, the event has an empty `message.handle`.
+Its `group_event.handle` is your line and its timestamp is when the phone
+confirmed the membership change.
 
 ```
 X-ZeroSettle-Event: group.event

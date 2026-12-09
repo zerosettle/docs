@@ -18,9 +18,9 @@ Or skip the server entirely: let the hosted AI agent answer (next section).
 
 ## Managed by AI Agent (no server) {#managed-by-ai-agent-no-server}
 
-New signups and new senders start with **Managed by AI Agent**. Our
+New signups and new senders start with **AI agent answers**. Our
 hosted agent answers inbound texts using your business context. To use
-your own agent, select **Managed by API** or set `managed_by: "api"`.
+your own agent, select **You answer** or set `managed_by: "api"`.
 Inbound texts then reach your webhook. Every line in a sender's group
 uses the same mode.
 
@@ -75,7 +75,7 @@ wrapped up). It never invents facts your
 business context doesn't give, says it is your automated assistant if sincerely asked,
 and points anyone who wants no more texts to STOP.
 
-**In group chats.** Set **Agent replies in groups** at the bottom of **Managed by AI Agent**
+**In group chats.** Set **Agent replies in groups** at the bottom of **AI agent answers**
 in the **Messaging** tab. The default, **Only when called on**, lets the
 agent respond to a mention, a reply to one of its messages, or a direct
 address by its name. A native iMessage mention requires compatible line
@@ -320,7 +320,7 @@ it can be watched (free when fewer are left). See
   `get_agent` and `set_agent`), `GET /api/imessage/line` and MCP `get_line`,
   and the live stream sends an `ai_credits` event when they run low, run
   out, or you add more. In the console's right sidebar, open **Messaging**,
-  pick a sender if prompted, and select **Managed by AI Agent**. The
+  pick a sender if prompted, and select **AI agent answers**. The
   **Credits** box shows the account's shared balance and usage. If your
   own agent answers, you can check credits here while it keeps answering.
 
@@ -411,7 +411,7 @@ it can be watched (free when fewer are left). See
   at once for that account, and the owner is emailed. Credits already added
   stay. To use auto top-up again, the owner turns it on and confirms a card.
 - **Handing back.** To hand this sender's conversations back to your server,
-  select **Managed by API** under **Who answers** and confirm **Switch to API**.
+  select **You answer** under **Who answers** and confirm **Yes, I'll answer**.
 
 ## Set it up with your AI agent {#set-it-up-with-your-ai-agent}
 
