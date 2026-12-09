@@ -54,7 +54,7 @@ curl -s -H "Authorization: Bearer $TOKEN" $BASE/api/imessage/line
 `handle` is the line's own number (the one people text); `phone` is the
 number you were invited on. `usage.new_contacts.limit` reports the daily
 new-contact quota configured for the account. The example shows one Growth
-number. Pro is the inbound-only plan.
+number. Pro allows 5 new contacts a day per number.
 `usage.new_contacts.resets_at` is when today's
 new-contact count goes back to 0: the next 3 AM Eastern, in UTC. `profile` is `null` until a name and photo are
 set; `last_delivery` is `null` until the first webhook delivery finishes. An account

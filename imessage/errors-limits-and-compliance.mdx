@@ -97,7 +97,7 @@ for videos and FaceTime Audio, credits:
 | Usage | Allowance | Enforced? |
 |---|---|---|
 | Messages, sent and received | **10,000 / day** per number, reset at 3 AM Eastern | Yes — `429 daily_limit` |
-| New contacts | Pro is **inbound-only**. Growth starts at **50 opted-in new contacts per day** with capacity up to **500 per day**. Growth direct sends are paced at **3 / 15 min** per number. Daily limits reset at 3 AM Eastern. | `429 new_contact_limit` when an allowance is reached |
+| New contacts | Pro allows **5 new contacts per day** per number. Growth starts at **50 opted-in new contacts per day** with capacity up to **500 per day**. Growth direct sends are paced at **3 / 15 min** per number. Daily limits reset at 3 AM Eastern. | `429 new_contact_limit` when an allowance is reached |
 | Unanswered messages | **2 message bursts** per contact until their first reply; messages within 5 minutes of the burst's first message count as one | Yes — `403 awaiting_reply` |
 | Photos, videos, voice messages, contact cards and polls | Only to contacts who have replied at least once | Yes — `403 attachment_before_reply` |
 | Texts the hosted AI agent sends | **500 free credits** on Pro, **1,000** on Growth, once per account; packs add more ([credits](/imessage/ai-agent#credits)) | Yes — the agent goes quiet; `402 ai_credits_exhausted` on `/agent/start` |
@@ -110,8 +110,8 @@ for videos and FaceTime Audio, credits:
   JPEG or PNG, 3 MB. A received video is delivered up to 60 MB.
 - Handles: E.164 phone numbers or iMessage email addresses, up to 128
   characters.
-- **New contacts.** Pro is inbound-only. Use [Growth](/imessage/your-imessage-number#pricing)
-  to start conversations with opted-in people. On Growth, each line can reach
+- **New contacts.** Pro allows 5 new contacts a day per number. Use [Growth](/imessage/your-imessage-number#pricing)
+  to start conversations with more opted-in people. On Growth, each line can reach
   up to **3 new contacts per rolling 15 minutes** in direct sends. Read
   `GET /api/imessage/line` for your configured daily allowance. The day runs
   from 3 AM to 3 AM Eastern (midnight Pacific). `usage.new_contacts` resets to
