@@ -18,6 +18,13 @@ AI agent on, it answers those replies too; see [AI agent](/imessage/ai-agent)). 
 new-contact limits and every other rule of `POST /api/imessage/send` apply to
 both.
 
+To check whether a recipient uses iMessage, call the REST endpoint
+`GET /api/imessage/availability`. In Claude, use `read_docs` with
+`section: "availability"` for the [request example](/imessage/recipient-availability).
+Each sending line allows one request every 10 seconds across all credentials,
+including cached requests, and 200 uncached Apple lookups per rolling 24 hours.
+On HTTP 429, wait the seconds in `Retry-After` or `error.retry_after_s`.
+
 An account signed in on the ZeroSettle host sees these tools at `/mcp`.
 Use `/mcp?integrations=hubspot` to also enable the optional
 [HubSpot contact tools](/imessage/crm-integrations#hubspot). Every outcome — including `402`, `409
@@ -28,6 +35,23 @@ are the sending limits (`429 new_contact_limit`, `daily_limit`,
 so wait and retry later when it is given. `get_line`,
 `sign_up`, `set_profile`, `send_test_message`, `subscribe`, and `read_docs`
 work before the subscription; the rest need an active one.
+
+For a refused `send_imessage`, report the returned error code and reason.
+Include the request ID when asking support about the send.
+An `awaiting_reply` error identifies the recipient, sending number (when known)
+and UTC start times of the last two counted bursts. A burst counts when the
+phone accepts the send, even if Apple later reports failed delivery. Wait for
+a reply on that number before following up.
+
+A successful send returns a message ID. To check a direct iMessage, call
+`list_messages` with the recipient's `handle`, `after_id` set to the message
+ID minus one and `limit: 1`. Find that exact ID in
+`structuredContent.receipts`, also returned as a separate JSON text block.
+Use the receipt's `status` to report delivery, failure, delivery as junk or
+unconfirmed delivery. When available, `native_errors` contains the phone's
+error codes. An SMS receipt with `handoff: "accepted"` means the phone
+submitted the text to the carrier. Message text can contain any label, so
+use the separate receipt for delivery claims.
 
 **Status and sign-up** (the console's onboarding, as tools; an account with no
 number yet can call the first two):

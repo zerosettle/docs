@@ -222,8 +222,10 @@ contact's original source URLs and does not send a message. Mobile numbers
 take priority over the standard phone field. A phone must include its
 international country code; local numbers are held until corrected.
 Phone presence alone does not establish iMessage availability. Imported
-contacts show **Not checked**. Use the separate
-`GET /api/imessage/availability` endpoint to check a recipient without sending.
+contacts show **Not checked**. Use [Recipient availability](/imessage/recipient-availability)
+to check a recipient with `GET /api/imessage/availability`. Pace checks at one
+request every 10 seconds per sending line, including cached results. Each line
+allows 200 uncached Apple lookups per rolling 24 hours.
 
 | Request | Purpose |
 |---|---|

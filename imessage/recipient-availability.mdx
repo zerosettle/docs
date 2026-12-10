@@ -1,0 +1,31 @@
+---
+title: "Recipient availability"
+---
+
+Use `GET /api/imessage/availability` to check whether a phone number or email
+address is registered for iMessage as seen by your sending line. The check
+sends no message. In MCP, call `read_docs` with `section: "availability"` to
+read this reference. Run the lookup through REST with your API key.
+
+```bash
+curl --get 'https://portal.zerosettle.io/api/imessage/availability' \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode 'handle=+12025550137'
+```
+
+Use `line` or `line_id` to select the sending number. The default is your
+primary line. A successful response includes the normalized `handle` and an
+`imessage` value of `true` (registered), `false` (unregistered as seen by
+this line), or `null` (Apple gave no definite answer). SMS fallback settings
+are separate.
+
+| Limit per sending line | What counts |
+|---|---|
+| One request every 10 seconds | All valid availability requests across all credentials for the line, including cached results. |
+| 200 uncached Apple lookups per rolling 24 hours | Each fresh lookup that reached Apple or may have reached it. Cache hits use no daily allowance. |
+
+For a series of checks, wait 10 seconds after each response. On HTTP 429
+`rate_limited`, wait the seconds in `Retry-After`, also returned as
+`error.retry_after_s`. The `error.window` field identifies the limit as
+`"10s"` or `"24h"`. A positive result is cached for one hour and a negative
+result for 10 seconds. An unknown result is eligible for a fresh lookup.

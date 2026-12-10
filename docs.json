@@ -92,7 +92,8 @@
       {
         "group": "Guides",
         "pages": [
-          "imessage/group-chats"
+          "imessage/group-chats",
+          "imessage/recipient-availability"
         ]
       }
     ]

@@ -156,8 +156,24 @@ The console draws sent SMS bubbles green and shows **Sent**. For SMS,
 `status: "sent"`, `message_sent` and `message.sent` mean that the line
 accepted the send; they do not guarantee carrier delivery or that the recipient
 read it. Check history before retrying an uncertain send. The
-`GET /api/imessage/availability` endpoint checks only iMessage registration;
-its answer is not an SMS delivery result or an account-feature check.
+`GET /api/imessage/availability?handle=…` endpoint checks iMessage registration
+without sending a message. Use `line` or `line_id` to choose the asking number.
+The default is the account's primary line. The `imessage` field is `true`
+for registered, `false` for unregistered as seen by that line, and `null`
+when Apple gives no definite answer.
+
+Each sending line accepts one availability request every **10 seconds** across
+all its credentials, including requests for cached handles. Each line can also
+make up to **200 uncached Apple lookups per rolling 24 hours**. A positive
+answer is cached for one hour, a negative for ten seconds, and an unknown
+answer is eligible for a fresh lookup. On HTTP 429, wait the number of seconds
+in `Retry-After` (also in `error.retry_after_s`) before asking again. See
+[Recipient availability](/imessage/recipient-availability) for a request example and both rate-limit windows.
+
+If your account requires an established contact for SMS fallback, your number
+must already have a confirmed delivery to that person or have received a
+direct message from them. A failed first iMessage and subsequent unanswered
+retries do not qualify. History on each of your numbers is checked separately.
 
 ### Customer-controlled message content {#customer-controlled-message-content}
 
@@ -289,6 +305,12 @@ message, for example:
  "warning": {"code": "link_not_tappable",
              "message": "Messages may show your link as plain text."}}
 ```
+
+## Sends to new contacts restricted {#sends-to-new-contacts-restricted}
+
+An affected number shows **Sends to new contacts restricted** in the Lines dropdown and Manage Lines. The service checks ten consecutive distinct new contacts whose first iMessage failed with error 22 or whose fresh availability lookup was negative. It confirms the restriction when two recently working iMessage numbers also look unavailable from that line. These checks send no messages. Existing conversations remain open for replies. Too many spam reports are a possible cause. Apple does not disclose report counts.
+
+The affected line in `GET /api/imessage/line` includes the explanation in `new_sends_warning`.
 
 ## Link previews {#link-previews}
 

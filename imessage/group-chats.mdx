@@ -325,6 +325,10 @@ The [MCP](/imessage/mcp) connector supports group chats for every number.
   toward its daily new-contact allowance (see
   [Limits](/imessage/errors-limits-and-compliance#limits)). After that, members are
   known contacts: a 1:1 text to one of them is not new.
+- Creating a group or adding a member can use the sending line's allowance of
+  200 uncached Apple lookups per rolling 24 hours when checking new members.
+  The 10-second interval applies to the public [availability endpoint](/imessage/recipient-availability).
+  Sending to an existing group does not require a recipient lookup.
 - **Messages still count.** The group's first message and later sends each
   count as one outbound message toward usage and message limits, regardless
   of the number of members. Renaming a group or changing its members does

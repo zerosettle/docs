@@ -51,8 +51,10 @@ Eligible accounts can add numbers from the console or the API (see
 [Add a line](/imessage/your-imessage-number#add-a-line)). New Pro numbers cost
 **\$49/month each**, paid for a full month when added, with their own
 subscriptions and renewal dates. Existing numbers keep their billing terms.
-Growth and Enterprise additions use the account's per-number price and
-subscription renewal date. Check `GET /api/imessage/line` for your account's
+Each Growth number added through the console or API costs **\$99/month** and
+can start conversations with up to **25 opted-in new contacts per day**.
+The first charge is prorated to your subscription renewal date. Enterprise
+additions use the account's agreed billing terms. Check `GET /api/imessage/line` for your account's
 current usage and applicable limits. Each number allows up to 10,000 messages
 a day, sent and received. Incoming contacts and ongoing conversations do not
 count toward a new-contact allowance.
@@ -239,9 +241,11 @@ new-contact allowance, shown in `GET /api/imessage/line`.
 - **New Pro lines:** \$49 each buys a full month on a separate subscription,
   with that line's own renewal date. There is no initial proration and no
   discount code for these new lines. Existing numbers keep their terms.
-- **Growth and Enterprise lines on the account subscription:** the account's
-  per-number price is added to its existing subscription. Today's charge
-  is prorated through its next renewal and charged to the card on file.
+- **New Growth lines:** each line costs **\$99/month** and can start conversations
+  with up to **25 opted-in new contacts per day**. Today's charge is prorated
+  through the next renewal of your existing subscription.
+- **Enterprise lines on the account subscription:** today's charge uses the
+  account's agreed per-number price, prorated through its next renewal.
 - **Independent billing on select Enterprise accounts:** \$49 per additional
   line buys a full month upfront. Each line renews at \$49/month on its own
   date.
@@ -283,7 +287,8 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/imessage/lines/quote?count=
 ```
 
 `monthly_cents` is each line's monthly price and `today_cents` what the card
-is charged now for all of them. When `billing_cycle` is `"per_line"`,
+is charged now for all of them. Growth quotes include `new_contacts_per_day`,
+the daily limit for each new line. When `billing_cycle` is `"per_line"`,
 `renews_at` estimates the new line's renewal date. The created subscription
 supplies the exact date.
 `available` is `false` when fewer than `count` numbers are free right now
@@ -342,10 +347,15 @@ For a new sender, set its name and photo with
 
 ## Cancel an extra line {#cancel-an-extra-line}
 
-Schedule an eligible extra line to stop renewing with the account owner's
-API key and the line's `id` from `GET /api/imessage/line`. The line stays
-active through its paid period, with no prorated credit or refund. Keep
-your primary line and the lines included in your plan.
+In **Billing → Remove numbers**, select the extra numbers you want to remove.
+As soon as you confirm, those numbers stop sending and receiving messages.
+Your primary number and any other numbers you keep stay active. Removal is
+final. The removed numbers won’t renew, and unused time has no prorated credit
+or refund. If the number was billed on a shared subscription, you can add
+another number to that subscription after its next renewal.
+
+To remove one eligible extra number through the API, use the account owner's
+key and the line's `id` from `GET /api/imessage/line`.
 
 ```bash
 LINE_ID=ln_8c41e07d92b3f615
@@ -355,22 +365,25 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" \
 
 ```json
 {"ok": true, "number": "+18055550111",
- "effective_at": "2026-12-22T09:15:00+00:00",
+ "effective_at": "2026-12-10T09:15:00+00:00",
  "removal_id": "pro_59416cf2-2667-4798-a4c2-a3e654452a19"}
 ```
 
-`effective_at` is the line's own renewal date for independent billing,
-or the account subscription's renewal date for a line billed there.
-Repeat the request while the cancellation is scheduled to get the same
-`removal_id`.
+`effective_at` records when service ended. If the response is lost, repeat
+the request with the same line ID to retrieve the original receipt.
+
+If you previously scheduled a removal at renewal, that line keeps working
+until the date shown in Billing. You can still undo that scheduled removal
+before it takes effect.
 
 A team or line-scoped key receives `403 owner_only`. An unknown line or
 a line belonging to another account returns `404 unknown_line`. A primary
 line or another line ineligible for removal returns
 `409 remove_number_unavailable`.
 
-In the console, **Manage lines** also offers **Remove at renewal** and
-**Keep line**. Choose **Keep line** before renewal to undo the cancellation.
+To end service on every number, including the primary, choose
+**Billing → Cancel subscription**. All numbers stop sending and receiving as soon as
+you confirm.
 
 ## Release a number for recycling {#release-a-number-for-recycling}
 

@@ -27,8 +27,9 @@ Every error on `/api/imessage/*` is JSON with a machine-readable `code`:
 
 Branch on `error.code`, show `error.message` to a human. A free trial's
 `new_contact_limit` has `window: "trial"`, with no `retry_after_s` and no `Retry-After`: it
-does not reset, and adding a card lifts it. Rate-limited
-responses also carry a `Retry-After` header (`2` for `line_busy`, `30` for `rate_limited`). A
+does not reset, and adding a card lifts it. When a response supplies `Retry-After`, wait that many seconds.
+For `line_busy` the delay is 2 seconds, and for video capacity it is 30 seconds.
+For recipient availability the delay is the time remaining in the applicable window. A
 validation error carries `error.fields`, a list of `{"field", "message"}`.
 A failed send or reaction keeps its `record` (the stored row with
 `status: "failed"`) and `id` next to the error, plus the line's `status`
@@ -74,6 +75,7 @@ A failed send or reaction keeps its `record` (the stored row with
 | 422 | `not_on_imessage` | Creating a group chat with a member who isn't on iMessage. `error.handle` says who. | Leave them out. |
 | 429 | `line_busy` | The line was busy for the whole retry window. | Retry after 2 s. |
 | 429 | `rate_limited` | A video upload (`POST /api/imessage/videos`, or a send with `video_b64`) while the account already has 3 videos processing, or 10 are processing across ZeroSettle. `Retry-After: 30`, `error.retry_after_s` 30. Nothing was stored or sent. | Wait for one to be `ready` (or 30 s), then retry. |
+| 429 | `rate_limited` | `GET /api/imessage/availability` reached the per-line interval (`error.window: "10s"`) or the rolling lookup cap (`"24h"`). | Wait the seconds in `Retry-After` or `error.retry_after_s`. |
 | 429 | `daily_limit` | The number has sent and received 10,000 messages today (see below). `error.used`, `error.limit`. | Wait `retry_after_s` (the next 3 AM Eastern). |
 | 429 | `new_contact_limit` | Too many *new* contacts in the window (see below). | Wait `retry_after_s`. A free trial's `window: "trial"` has no `retry_after_s` and no `Retry-After`: it does not reset. Adding a card lifts it. Eligible Pro accounts can [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade) to start conversations. |
 | 429 | `agent_call_limit` | `POST /api/imessage/agent/start` with `first_message_enabled: false` when the AI agent was already asked to write to that contact 60 times today (UTC), counting the times it decided to send nothing. Nothing was sent. | Wait `retry_after_s`. |
@@ -97,6 +99,7 @@ for videos and FaceTime Audio, credits:
 | Usage | Allowance | Enforced? |
 |---|---|---|
 | Messages, sent and received | **10,000 / day** per number, reset at 3 AM Eastern | Yes — `429 daily_limit` |
+| [Recipient availability](/imessage/recipient-availability) | One request every 10 seconds per sending line across credentials, including cached requests. Each line also allows 200 uncached Apple lookups per rolling 24 hours. | `429 rate_limited` |
 | New contacts | Pro allows **5 new contacts per day** per number. Growth starts at **50 opted-in new contacts per day** with capacity up to **500 per day**. Growth direct sends are paced at **3 / 15 min** per number. Daily limits reset at 3 AM Eastern. | `429 new_contact_limit` when an allowance is reached |
 | Unanswered messages | **2 message bursts** per contact until their first reply; messages within 5 minutes of the burst's first message count as one | Yes — `403 awaiting_reply` |
 | Photos, videos, voice messages, contact cards and polls | Only to contacts who have replied at least once | Yes — `403 attachment_before_reply` |
