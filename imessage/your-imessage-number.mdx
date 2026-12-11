@@ -253,7 +253,7 @@ new-contact allowance, shown in `GET /api/imessage/line`.
 Up to 5 lines per purchase. The account owner and team members can check
 inventory and request quotes. Only the owner's key can buy.
 
-Before accepting a new subscription, check how many numbers your account can add.
+Before accepting a new subscription, check whether lines are available for your account.
 See [Phone number inventory](/imessage/phone-number-inventory).
 
 **Choose the sender.** The name and photo people see belong to a line
@@ -283,7 +283,7 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/imessage/lines/quote?count=
 {"plan": "pro", "count": 1, "monthly_cents": 4900, "today_cents": 4900,
  "renews_at": "2026-12-22T09:15:00+00:00", "discount": null,
  "billing_cycle": "per_line", "independent_billing": true,
- "available": true, "free": 5}
+ "available": true}
 ```
 
 `monthly_cents` is each line's monthly price and `today_cents` what the card
@@ -291,8 +291,8 @@ is charged now for all of them. Growth quotes include `new_contacts_per_day`,
 the daily limit for each new line. When `billing_cycle` is `"per_line"`,
 `renews_at` estimates the new line's renewal date. The created subscription
 supplies the exact date.
-`available` is `false` when fewer than `count` numbers are free right now
-(`free` says how many could be added at once, up to 5). On a quote that supports
+`available` indicates whether any eligible line is in stock. The purchase checks
+the requested quantity before charging. On a quote that supports
 discounts, add `&code=…` to price a discount code. Independently billed
 lines return `400 invalid_code` for a discount code. While an earlier
 purchase is waiting on payment, the answer is `{"pending": true, "action_url": "…"}`.
