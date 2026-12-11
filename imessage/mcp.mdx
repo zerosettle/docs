@@ -78,7 +78,7 @@ number yet can call the first two):
 
 | Tool | Arguments | Does |
 |---|---|---|
-| `send_imessage` | `to`, `text?`, `image_b64?`, `attachments?`, `audio_b64?`, `poll?` | Same as `POST /api/imessage/send`, with the same plan limits and consent rules. `attachments` is a photo stack of 2-10 `{image_b64, image_format?}` photos (see "Send a photo stack"; no `media_id` over MCP). To test a reply, text your ZeroSettle number first. |
+| `send_imessage` | `to`, `text?`, `text_formatting?`, `image_b64?`, `attachments?`, `audio_b64?`, `poll?` | Same as `POST /api/imessage/send`, with the same plan limits and consent rules. See [Text formatting](/imessage/send-a-message#text-formatting) for styles and ranges. `attachments` is a photo stack of 2-10 `{image_b64, image_format?}` photos (see "Send a photo stack"; no `media_id` over MCP). To test a reply, text your ZeroSettle number first. |
 | `list_conversations` | — | Same as `GET /api/imessage/conversations`. |
 | `list_messages` | `handle?`, `after_id?`, `limit?` | Same as `GET /api/imessage/messages`: their replies, and whether your server answered. |
 | `show_typing` | `to`, `state?`, `ttl_s?` | Same as `POST /api/imessage/typing`. |

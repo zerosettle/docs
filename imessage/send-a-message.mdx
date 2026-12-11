@@ -29,7 +29,10 @@ Content-Type: application/json
     `{"to": "jane@example.com", "text": "Hi"}`. It is lowercased, and that is
     the `handle` the conversation, webhooks and opt-outs use. The address must
     be registered for iMessage. Carrier SMS requires a phone number.
-- `text`: 1–4000 characters after trimming whitespace.
+- `text`: 1–4000 characters. Plain text is trimmed. A formatted send preserves
+  leading and trailing whitespace so that its ranges match the submitted text.
+- `text_formatting` (optional) applies bold, italic, underline or strikethrough
+  to selected words. See [Text formatting](/imessage/send-a-message#text-formatting).
 - `image_b64` / `audio_b64` (optional): a photo or a voice message instead;
   see [Attachments](/imessage/attachments).
 - `attachments` accepts 2–10 ordered photos with an optional caption in `text`.
@@ -133,7 +136,7 @@ An unsuccessful iMessage attempt to an Android or other SMS recipient does
 not count toward that pause. Pro lines are exempt from send-failure suspension.
 
 Fallback supports **one-to-one plain-text SMS to phone numbers**. Email
-destinations, photos, voice messages, videos, polls, effects, inline replies,
+destinations, formatted text, photos, voice messages, videos, polls, effects, inline replies,
 reactions, group chats, typing indicators and name-and-photo sharing use
 iMessage. Outbound fallback is limited to SMS, so it does not send MMS or RCS.
 
@@ -196,7 +199,8 @@ never see each other. It is exactly a `POST
 /api/imessage/send` to each handle, so the body is the same (`text`, or
 `image_b64` / `media_id` / `audio_b64` for a photo or voice message, `attachments` for a photo stack, `video_id` for a
 video, and `line` / `line_id` to pick the number), with `to` a **list**
-instead of one handle.
+instead of one handle. For styled text, pass the same `text_formatting` ranges
+for every recipient. See [Text formatting](/imessage/send-a-message#text-formatting).
 
 ```
 POST /api/imessage/broadcast
@@ -412,6 +416,81 @@ carries the options with live results:
 - **Polls they send** arrive as `message.received` with `kind: "poll"`, and
   votes on them as `poll.voted`.
 - Reactions work on a poll like on any message.
+
+## Text formatting {#text-formatting}
+
+To style part of an iMessage, send the words in `text` and identify the words
+to style in `text_formatting`. Omit `text_formatting` for an ordinary message.
+Markdown markers and HTML tags in `text` are sent literally.
+
+```bash
+curl -sS "$BASE/api/imessage/send" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "to": "+18055559876",
+    "text": "📦 Pickup Friday, 10 AM → noon.",
+    "text_formatting": [
+      {"start": 10, "length": 6, "styles": ["bold"]},
+      {"start": 18, "length": 5, "styles": ["strikethrough"]},
+      {"start": 26, "length": 4, "styles": ["italic", "underline"]}
+    ]
+  }'
+```
+
+On compatible devices, **Friday** appears in bold, ~~10 AM~~ has a line
+through it, and *noon* appears in italic with an underline.
+Each entry describes one continuous part of the message.
+
+| Field | How to use it |
+|---|---|
+| `start` | Zero-based offset in UTF-16 code units. The 📦 in the example takes two units, so “Friday” begins at 10. |
+| `length` | Positive number of UTF-16 code units to style, starting at `start`. |
+| `styles` | One or more distinct values from `bold`, `italic`, `underline` and `strikethrough`. Combine styles for the same words in one entry. |
+
+Supply 1–100 entries in reading order. Each range must fit inside the text.
+Ranges must not overlap or split a UTF-16 surrogate pair. To style the whole
+message, use a single range starting at zero with the full UTF-16 length.
+In JavaScript, `text.indexOf("Friday")` and `text.length` already use these
+units. In Python, use `len(prefix.encode("utf-16-le")) // 2` for the start
+and the same calculation on the selected text for its length.
+
+**Sending-line availability.** Use a direct iMessage conversation. Formatting is
+available only on lines with one of these senders:
+
+- An iPhone running iOS 18 or later with native formatting support and
+  ZeroSettle sender client 2.1.26 or later.
+- A Mac running macOS 15 or later with an active connector that an operator
+  has verified against the line’s exact phone number. This path supports a
+  text-only message to one recipient, without a reply target or message effect.
+
+A line without a compatible sender returns `409 text_formatting_unsupported`.
+If your account has several lines, select an eligible one with `line_id`. MCP
+lists `text_formatting` when at least one line has an eligible sender client
+version or a verified Mac connector. Each send checks the line you select.
+Send group-creation messages, media captions and polls as plain text.
+
+**Recipient display.** The recipient sees the styles in Messages on iOS 18,
+iPadOS 18, macOS 15, watchOS 11, visionOS 2 or later. Earlier systems show
+plain text. Formatted sends use iMessage, including on lines with SMS
+fallback. [Apple’s guide to text formatting in Messages](https://support.apple.com/en-us/guide/iphone/iphe5c5af4d4/ios)
+
+On a formatted outbound message, the send response’s `record`, the message
+history and the webhook’s message object include both `text` and its
+`text_formatting` ranges. Plain messages omit the optional field.
+
+In the dashboard, open a conversation or start a message to one recipient,
+then choose **+ → Format text**. Select the words and choose **Bold**,
+**Italic**, **Underline** or **Strikethrough**. You can also position the
+cursor, select a style and type. Use **Plain text** to remove formatting.
+Send the message as usual. The conversation shows the formatting when you
+return to it.
+
+| HTTP | How to handle the result |
+|---|---|
+| `422` | Check the range boundaries, ordering and style names. Supply text with at least one non-whitespace character. |
+| `409 text_formatting_unsupported` | The selected sending line cannot send styled text. Choose a line with formatting support, or omit `text_formatting` to send the words as plain text. |
+| `409 send_unconfirmed` | The sending line may already have sent the message. Check the conversation. The connector holds identical requests for ten minutes from the original request. |
 
 ## Replies {#replies}
 
