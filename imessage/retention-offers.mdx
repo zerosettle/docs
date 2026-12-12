@@ -222,9 +222,10 @@ at `/imessage` shows every send and its status as it happens.
   it to your backend). Nothing promotional before 8 am or after 9 pm.
 - **Honor STOP** in the same webhook: mark the handle opted out and never
   message it again.
-- **New-contact limit.** Use Growth to start conversations with opted-in
-  users. Queue offers within your account's daily allowance and pace direct
-  sends to 3 new contacts per line per rolling 15 minutes. On
+- **New-contact limit.** Each Pro number can start conversations with up to
+  5 opted-in new contacts per day. Queue offers within your account's daily
+  allowance. On Growth, send directly to at most 3 new contacts per line
+  per rolling 15 minutes. On
   `429 new_contact_limit`, wait `error.retry_after_s`.
 - **No link until they reply.** A link to someone who has never texted you
   can't be tapped (see [Links in a first message](/imessage/send-a-message#links-in-a-first-message)).

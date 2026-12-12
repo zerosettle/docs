@@ -7,10 +7,12 @@ One call sends a text from your line to a phone number or iMessage email and
 returns once the line accepts the message for sending. The line always attempts
 iMessage first. [SMS fallback](/imessage/send-a-message#sms-fallback) can deliver eligible
 plain text as SMS from the same number when iMessage is unavailable. This
-endpoint also sends iMessage voice messages, photos, videos and polls. On
-Pro, use it to reply to people who text your number first. Use
-[Growth](/imessage/your-imessage-number#pricing) to start conversations with opted-in
-contacts.
+endpoint also sends iMessage voice messages, photos, videos and polls.
+
+Each Pro number can start conversations with up to 5 opted-in new contacts
+per day. People who text you first do not count toward this limit.
+[Growth](/imessage/your-imessage-number#pricing) starts at 50 opted-in new contacts
+per day across the account.
 
 ```
 POST /api/imessage/send
@@ -88,7 +90,7 @@ after the line accepted the send.
 |---|---|---|---|
 | 200 | `message_sent` | The line accepted the message for sending. For a direct text, check message history for later SMS fallback. | — |
 | 429 | `busy` | The line was busy with another request for the whole retry window (~12 s). Error code `line_busy`. | Retry after 2 s. Sends are serialized per line. |
-| 429 | — | Too many new contacts. Error code `new_contact_limit`. | Wait `error.retry_after_s`. A free trial's `window: "trial"` has no `retry_after_s` and no `Retry-After`: it does not reset. Adding a card lifts it. Eligible Pro accounts can [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade) to start conversations. |
+| 429 | — | Too many new contacts. Error code `new_contact_limit`. | Wait `error.retry_after_s`. A free trial's `window: "trial"` has no `retry_after_s` and no `Retry-After`: it does not reset. Adding a card lifts it. Eligible Pro accounts can [upgrade to Growth](https://portal.zerosettle.io/imessage#upgrade) for a higher daily allowance. |
 | 403 | — | They texted STOP. Error code `recipient_opted_out`; nothing was sent or stored. | Don't retry. They can text START to opt back in. |
 | 403 | — | They have never replied, and you already sent them 2 message bursts (messages within 5 minutes of a burst's first message count as one). Error code `awaiting_reply`; nothing was sent or stored. | Wait for their first reply. |
 | 403 | — | A photo, video, voice message, contact card or poll to someone who has never replied to this number. Error code `attachment_before_reply`; nothing was sent or stored. | Send text until they reply. |
