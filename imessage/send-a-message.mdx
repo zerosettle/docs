@@ -328,6 +328,17 @@ includes the page title and available image or site icon in a link card.
 Text and the card may appear as separate bubbles in Messages. The API keeps
 one message record.
 
+**Send the text and link together in one request.** On lines with
+[SMS fallback](/imessage/send-a-message#sms-fallback), ZeroSettle may skip the preview
+to keep the message together, including in an existing SMS conversation.
+An eligible text can still fall back if a preview splits it into bubbles.
+Every bubble must have a confirmed iMessage failure that permits fallback.
+If any part arrived or a receipt is missing, the line skips the retry.
+The line retries once with the original text and URL together, without the
+preview card. Message history keeps the same ID and shows `service: "SMS"`
+once the line accepts the retry.
+The `link_not_tappable` warning does not affect fallback.
+
 | What the recipient sees | What to check |
 | --- | --- |
 | Plain, untappable URL or hidden imagery from an unknown sender | Have the recipient mark the sender as known or save the number; check Unknown Senders. |

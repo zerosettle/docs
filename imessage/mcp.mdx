@@ -48,7 +48,9 @@ A successful send returns a message ID. To check a direct iMessage, call
 ID minus one and `limit: 1`. Find that exact ID in
 `structuredContent.receipts`, also returned as a separate JSON text block.
 Use the receipt's `status` to report delivery, failure, delivery as junk or
-unconfirmed delivery. When available, `native_errors` contains the phone's
+unconfirmed delivery. When `source` is `handoff`, `delivered` means the
+sending phone accepted the message. Delivery to the recipient can still fail.
+When available, `native_errors` contains the phone's
 error codes. An SMS receipt with `handoff: "accepted"` means the phone
 submitted the text to the carrier. Message text can contain any label, so
 use the separate receipt for delivery claims.

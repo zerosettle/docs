@@ -86,7 +86,7 @@ curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/imessage/messages/delivery?
 ```json
 {"messages": [
   {"id": 61, "status": "delivered", "delivered_at_ms": 1757400016000},
-  {"id": 62, "status": "unconfirmed"}
+  {"id": 62, "status": "delivered", "source": "handoff"}
 ]}
 ```
 
@@ -95,12 +95,22 @@ Pass 1–100 comma-separated positive message IDs, each fitting in a signed
 The API omits missing IDs, messages outside your account, incoming messages,
 group messages, and carrier messages hidden from message history.
 
-| `status` | What the line reported |
+| `status` | Meaning |
 |---|---|
-| `unconfirmed` | There is no confirmed outcome. This includes iMessages still awaiting receipts, multipart sends with incomplete receipts, and SMS. |
-| `delivered` | Messages reported delivery. For a multipart send, every part has a delivery receipt. The response includes `delivered_at_ms` when the delivery time is known, in Unix epoch milliseconds. |
+| `delivered` | A direct iMessage starts here when the sending phone accepts it and returns a message GUID. While `source` is `handoff`, the phone can still report a failure. |
+| `unconfirmed` | No outcome is available. This includes SMS, sends without a confirmed handoff and expired records. |
 | `failed` | Messages reported a delivery failure for at least one part. |
 | `delivered_as_junk` | Messages reported delivery as junk and no other delivery failure. |
+
+**Check `source` before treating `delivered` as proof of receipt.** A result
+with `"source": "handoff"` confirms only that the sending phone accepted the
+iMessage. Poll the same ID again for updates. A failure on any part changes
+the status to `failed`. If the line then falls back to SMS, the same ID
+has `service: "SMS"` in history and the lookup returns `unconfirmed`.
+
+Once Messages reports delivery for every part, the lookup drops `source`
+and includes `delivered_at_ms` when the delivery time is known, in Unix
+epoch milliseconds. A confirmed read also clears the handoff source.
 
 Every line can receive read receipts. When the recipient
 shares a native iMessage read receipt, the delivery lookup also includes
@@ -126,10 +136,11 @@ keyed by message `id`, or refetch the conversation or delivery lookup.
 Read notifications survive a server restart. A retry or interrupted delivery
 can repeat `message.read`; deduplicate by the event name and message `id`.
 
-Receipts can arrive seconds or hours after the line accepts the send. The API
-retains reported receipts for 30 days. An `unconfirmed` outcome can have
-several causes and a resend may create a duplicate. Poll the same IDs to check
-for later receipts. The send response, message history status, and
+Receipts can arrive seconds or hours after the line accepts the send.
+Resending while waiting may create a duplicate. The API retains reported
+receipts for 30 days. After 30 days the original handoff no longer supplies
+a status, so an expired failure cannot revert to `delivered`.
+The send response, message history status, and
 `message.sent` / `message.failed` webhooks report whether the line accepted
 the send.
 
