@@ -21,3 +21,17 @@ export function reply(text, env) {
   const response = answer(text, env)
   return response ? name + ' — ' + response : null
 }
+
+// Ignore opt-out requests locally too. ZeroSettle enforces the account-wide block.
+const quiet = new Set([
+  'stop', 'stop all', 'stopall', 'unsubscribe', 'unsubscribe me', 'quit', 'opt out',
+  'optout', 'stop please', 'please stop', 'stop texting me', 'stop messaging me',
+  'take me off your list', 'remove me', 'dont text me', 'no more texts',
+  'wrong number', 'leave me alone', 'cancel', 'end', 'start', 'unstop',
+])
+
+export function isQuiet(text) {
+  const first = text.trim().split(/[.!?;,\r\n]/, 1)[0]
+    .toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, ' ').trim()
+  return quiet.has(first)
+}

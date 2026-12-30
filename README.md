@@ -1,6 +1,6 @@
 # iMessage bot templates for Vercel
 
-Pick a Node.js starter, deploy it to your Vercel account, and connect your own [ZeroSettle iMessage number](https://portal.zerosettle.io/imessage?start=1&utm_source=bot_templates&utm_medium=referral&utm_campaign=imessage_bots). Each example includes editable reply rules and a signed webhook handler for the [public iMessage API](https://zerosettle.io/imessage-api/). No shared number or credentials are included.
+Pick a Node.js starter, deploy it to your Vercel account, and connect your own [ZeroSettle iMessage number](https://portal.zerosettle.io/imessage?start=1&utm_source=bot_templates&utm_medium=referral&utm_campaign=imessage_bots). Each example includes editable reply rules and a signed webhook handler for the [public iMessage API](https://zerosettle.io/imessage-api/). No shared number or credentials are included. Try the interactive demo at the root of each deployment. It runs locally in the browser with fictional data.
 
 ## [iMessage FAQ bot](./imessage-faq-bot)
 

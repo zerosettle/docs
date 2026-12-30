@@ -1,33 +1,85 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="booking">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>iMessage booking bot setup | ZeroSettle</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#101b2b;font:17px/1.5 system-ui,sans-serif}
-main{width:min(100% - 40px,700px);margin:clamp(28px,7vw,80px) auto}a{color:#075cc9;text-underline-offset:3px}
-h1{font-size:clamp(36px,6vw,56px);line-height:1.06;letter-spacing:-.045em;margin:24px 0 14px}
-h2{font-size:23px;letter-spacing:-.03em;margin:0 0 16px}p{margin:0 0 15px}li+li{margin-top:15px}
-section{background:white;padding:clamp(20px,4vw,34px);border:1px solid #dce5f2;border-radius:22px;margin:26px 0}
-ol{padding-left:22px;margin:0}code{color:#12487d;font-size:.91em;overflow-wrap:anywhere}footer{font-size:15px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; img-src 'self' data:">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Try an iMessage booking bot in your browser. Share your scheduling link with the ZeroSettle iMessage API and Vercel.">
+  <title>iMessage booking bot template for Vercel · ZeroSettle</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9'/%3E%3Cpath d='M8 9h16L9 23h15' fill='none' stroke='white' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./demo.js"></script>
 </head>
-<body><main>
-<a href="https://zerosettle.io/imessage-api/">ZeroSettle iMessage API</a>
-<h1>iMessage booking bot</h1>
-<p>Send your calendar link when someone wants a time. Customers choose a slot and confirm with your scheduler.</p>
-<section>
-<h2>Connect your own number</h2>
-<ol>
-<li>Activate an iMessage number in <a href="https://portal.zerosettle.io/imessage?start=1&amp;utm_source=bot_templates&amp;utm_medium=referral&amp;utm_campaign=imessage_bots&amp;utm_content=booking">your ZeroSettle account</a>. Copy your key from <strong>Settings → API key</strong>.</li>
-<li>In Vercel, set <code>ZEROSETTLE_API_KEY</code> and <code>BUSINESS_NAME</code>, <code>BOOKING_URL</code> in your production environment.</li>
-<li>In <a href="https://portal.zerosettle.io/imessage#webhook">Messaging</a>, choose <strong>You answer</strong>. Save your public production URL followed by <code>/api/webhook</code>. This replaces the previous webhook on that line.</li>
-<li>Copy the signing secret shown once, add it to Vercel as <code>ZEROSETTLE_WEBHOOK_SECRET</code> and redeploy. Keep both credentials private.</li>
-<li>From a second phone you control, text “Do you have any slots on Friday?” to your number. Look for one reply with your business details.</li>
-</ol>
-</section>
-<p>This page only contains instructions. Check the actual webhook status in your ZeroSettle account.</p>
-<footer><a href="https://github.com/zerosettle/docs/tree/imessage-bots/imessage-booking-bot#setup">Setup guide</a> · <a href="https://portal.zerosettle.io/docs/webhooks-step-by-step">Webhook reference</a> · <a href="https://github.com/zerosettle/docs/tree/imessage-bots">More Vercel examples</a></footer>
-</main></body></html>
+<body>
+  <a class="skip" href="#preview">Skip to conversation</a>
+  <header>
+    <nav aria-label="Template resources" class="wrap">
+      <a class="logo" href="https://zerosettle.io/imessage-api/"><svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32"><rect x="0" width="32" height="32" rx="9" fill="currentColor"/><path d="M8 9.5h16L9 22.5h15" fill="none" stroke="var(--paper)" stroke-linejoin="round" stroke-width="3.5"/></svg>ZeroSettle</a>
+      <a class="library" href="https://github.com/zerosettle/docs/tree/imessage-bots">iMessage templates</a>
+      <a class="source" href="https://github.com/zerosettle/docs/tree/imessage-bots/imessage-booking-bot">View source <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      <a class="primary" href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot&amp;project-name=imessage-booking-bot&amp;repository-name=imessage-booking-bot&amp;env=ZEROSETTLE_API_KEY%2CBUSINESS_NAME%2CBOOKING_URL&amp;envDescription=Use+your+ZeroSettle+API+key+and+business+details.+After+deployment%2C+register+%2Fapi%2Fwebhook+and+add+ZEROSETTLE_WEBHOOK_SECRET.&amp;envLink=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot%23setup&amp;demo-title=iMessage+booking+bot+with+ZeroSettle&amp;demo-description=Share+your+scheduling+link.+Bring+your+own+ZeroSettle+account+and+iMessage+number."><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M8 1 16 15H0Z"/></svg> Deploy to Vercel</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="playground">
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v5m8-5v5M4 10.5h16m-11.5 5 2 2 4.6-4.5"/></svg> iMessage template</div>
+        <h1 id="title"><span class="sr">iMessage </span>Booking bot</h1>
+        <p>Share a calendar link when someone asks to book. Try a request to reschedule and see when your team steps in.</p>
+      </section>
+      <section class="editor" aria-labelledby="edit">
+        <div class="editbar">
+          <h2 id="edit">Sample settings</h2>
+          <button id="reset" type="button" title="Restore settings and restart the conversation"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6"/></svg> Reset demo</button>
+        </div>
+        <form id="settings" autocomplete="off">
+          <label>Business name<input required name="BUSINESS_NAME" type="text" maxlength="60" value="Field Studio"></label>
+          <label>Booking link<input required name="BOOKING_URL" type="url" maxlength="350" pattern="https://.+" placeholder="https://example.com/…" value="https://example.com/book"></label>
+        </form>
+        <p id="problem" role="alert" hidden>Enter a business name and a public HTTPS link without login details.</p>
+        <p class="hint">Edits stay in this tab. <a href="#setup">Connect your number <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></p>
+      </section>
+      <section id="preview" tabindex="-1" aria-label="Interactive conversation">
+        <div class="chat">
+          <div class="heading">
+            <span class="avatar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M8 3v5m8-5v5M4 10.5h16m-11.5 5 2 2 4.6-4.5"/></svg></span>
+            <div class="identity"><h2 id="contact">Field Studio</h2><span>iMessage</span></div>
+            <span class="badge">Preview</span>
+          </div>
+          <div id="history" role="log" aria-label="Sample messages" aria-live="polite" tabindex="0">
+            <p class="out">Do you have any slots on Friday?</p>
+            <p class="in">Field Studio — Pick a time here and finish booking on the calendar. https://example.com/book</p>
+          </div>
+          <div class="controls">
+            <noscript>Turn on JavaScript to try the interactive demo.</noscript>
+            <div class="prompts" role="group" aria-label="Try a sample message">
+              <button type="button" data-sample="Do you have any slots on Friday?" title="Do you have any slots on Friday?">Availability</button>
+              <button type="button" data-sample="Can I book a consultation?" title="Can I book a consultation?">Book</button>
+              <button type="button" data-sample="Help" title="Help">Help</button>
+              <button type="button" data-sample="Please move my booking to Monday." title="Please move my booking to Monday.">Reschedule</button>
+            </div>
+            <form id="composer" autocomplete="off">
+              <input type="text" id="draft" aria-label="Sample message" maxlength="400" placeholder="Type a message…" enterkeyhint="send">
+              <button id="send" type="submit" aria-label="Send sample message" disabled><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+            </form>
+          </div>
+        </div>
+        <p class="private"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm1 0V7a5 5 0 1 1 10 0v3m-5 4v3"/></svg> Browser preview only. No messages are sent.</p>
+      </section>
+    </div>
+    <section id="setup" aria-labelledby="start">
+      <div class="bar">
+        <h2 id="start">Connect your number</h2>
+        <a href="https://github.com/zerosettle/docs/tree/imessage-bots/imessage-booking-bot#setup">Full setup guide <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+      </div>
+      <ol>
+        <li><h3>Activate iMessage</h3><p>Use your own <a href="https://portal.zerosettle.io/imessage?start=1&amp;utm_source=bot_templates&amp;utm_medium=referral&amp;utm_campaign=imessage_bots&amp;utm_content=booking">ZeroSettle account</a> and an active number. Get your API key from Settings.</p></li>
+        <li><h3>Deploy your copy</h3><p><a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot&amp;project-name=imessage-booking-bot&amp;repository-name=imessage-booking-bot&amp;env=ZEROSETTLE_API_KEY%2CBUSINESS_NAME%2CBOOKING_URL&amp;envDescription=Use+your+ZeroSettle+API+key+and+business+details.+After+deployment%2C+register+%2Fapi%2Fwebhook+and+add+ZEROSETTLE_WEBHOOK_SECRET.&amp;envLink=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot%23setup&amp;demo-title=iMessage+booking+bot+with+ZeroSettle&amp;demo-description=Share+your+scheduling+link.+Bring+your+own+ZeroSettle+account+and+iMessage+number.">Deploy to Vercel</a> with your API key and business details. Keep secrets in the project’s environment variables.</p></li>
+        <li><h3>Verify the webhook</h3><p>Choose “You answer” in <a href="https://portal.zerosettle.io/imessage#webhook">Messaging</a>. Add <code>/api/webhook</code> to your production URL. Saving replaces any existing webhook. Add the signing secret to Vercel and redeploy.</p></li>
+      </ol>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/zerosettle/docs/tree/imessage-bots">All iMessage templates <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://github.com/zerosettle/docs/tree/imessage-bots/imessage-booking-bot">Source code <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="https://zerosettle.io/imessage-api/">ZeroSettle API <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M7 6h11v11"/></svg></a></footer>
+</body>
+</html>

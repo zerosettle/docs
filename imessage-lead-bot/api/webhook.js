@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { reply as botReply } from '../bot.js'
+import { reply as botReply, isQuiet } from '../public/bot.js'
 
 const SEND_URL = 'https://portal.zerosettle.io/api/imessage/send'
 const MAX_BYTES = 128 * 1024
@@ -28,14 +28,6 @@ async function readBody(request) {
   return Buffer.concat(chunks)
 }
 
-// Ignore opt-out requests locally too. ZeroSettle enforces the account-wide block.
-const quiet = new Set([
-  'stop', 'stop all', 'stopall', 'unsubscribe', 'unsubscribe me', 'quit', 'opt out',
-  'optout', 'stop please', 'please stop', 'stop texting me', 'stop messaging me',
-  'take me off your list', 'remove me', 'dont text me', 'no more texts',
-  'wrong number', 'leave me alone', 'cancel', 'end', 'start', 'unstop',
-])
-
 function directText(message) {
   if (!Number.isSafeInteger(message?.id) || message.id <= 0 || message.test) return false
   if (message.direction !== 'in' || message.chat_id != null || message.opted_out) return false
@@ -44,9 +36,7 @@ function directText(message) {
   if (typeof message.handle !== 'string' || !message.handle.trim() || message.handle.length > 128) return false
   if (message.line_id != null && (typeof message.line_id !== 'string' || !message.line_id.trim())) return false
   if (typeof message.text !== 'string' || !message.text.trim()) return false
-  const first = message.text.trim().split(/[.!?;,\r\n]/, 1)[0]
-    .toLowerCase().replace(/['’]/g, '').replace(/[\s-]+/g, ' ').trim()
-  return !quiet.has(first)
+  return !isQuiet(message.text)
 }
 
 async function send(message, text, apiKey, sendRequest) {
