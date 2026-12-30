@@ -1,0 +1,10 @@
+{
+  "name": "imessage-faq-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Answer questions about opening hours and directions. Leave other requests for your team.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  }
+}

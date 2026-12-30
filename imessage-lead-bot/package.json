@@ -1,0 +1,10 @@
+{
+  "name": "imessage-lead-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ask how many people need access. Send smaller teams to self-service and larger teams to a sales call.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  }
+}

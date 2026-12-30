@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>iMessage lead qualification bot setup | ZeroSettle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#101b2b;font:17px/1.5 system-ui,sans-serif}
+main{width:min(100% - 40px,700px);margin:clamp(28px,7vw,80px) auto}a{color:#075cc9;text-underline-offset:3px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.06;letter-spacing:-.045em;margin:24px 0 14px}
+h2{font-size:23px;letter-spacing:-.03em;margin:0 0 16px}p{margin:0 0 15px}li+li{margin-top:15px}
+section{background:white;padding:clamp(20px,4vw,34px);border:1px solid #dce5f2;border-radius:22px;margin:26px 0}
+ol{padding-left:22px;margin:0}code{color:#12487d;font-size:.91em;overflow-wrap:anywhere}footer{font-size:15px}
+</style>
+</head>
+<body><main>
+<a href="https://zerosettle.io/imessage-api/">ZeroSettle iMessage API</a>
+<h1>iMessage lead qualification bot</h1>
+<p>Ask how many people need access. Send smaller teams to self-service and larger teams to a sales call.</p>
+<section>
+<h2>Connect your own number</h2>
+<ol>
+<li>Activate an iMessage number in <a href="https://portal.zerosettle.io/imessage?start=1&amp;utm_source=bot_templates&amp;utm_medium=referral&amp;utm_campaign=imessage_bots&amp;utm_content=lead">your ZeroSettle account</a>. Copy your key from <strong>Settings → API key</strong>.</li>
+<li>In Vercel, set <code>ZEROSETTLE_API_KEY</code> and <code>BUSINESS_NAME</code>, <code>SALES_URL</code>, <code>SELF_SERVE_URL</code> in your production environment.</li>
+<li>In <a href="https://portal.zerosettle.io/imessage#webhook">Messaging</a>, choose <strong>You answer</strong>. Save your public production URL followed by <code>/api/webhook</code>. This replaces the previous webhook on that line.</li>
+<li>Copy the signing secret shown once, add it to Vercel as <code>ZEROSETTLE_WEBHOOK_SECRET</code> and redeploy. Keep both credentials private.</li>
+<li>From a second phone you control, text “How much does it cost?” to your number. Look for one reply with your business details.</li>
+</ol>
+</section>
+<p>This page only contains instructions. Check the actual webhook status in your ZeroSettle account.</p>
+<footer><a href="https://github.com/zerosettle/docs/tree/imessage-bots/imessage-lead-bot#setup">Setup guide</a> · <a href="https://portal.zerosettle.io/docs/webhooks-step-by-step">Webhook reference</a> · <a href="https://github.com/zerosettle/docs/tree/imessage-bots">More Vercel examples</a></footer>
+</main></body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "imessage-booking-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Send your calendar link when someone wants a time. Customers choose a slot and confirm with your scheduler.",
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  }
+}

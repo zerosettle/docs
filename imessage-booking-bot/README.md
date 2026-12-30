@@ -1,0 +1,51 @@
+# iMessage booking bot with ZeroSettle
+
+Send your calendar link when someone wants a time. Customers choose a slot and confirm with your scheduler. The bot never promises an open slot. A request to move or cancel an existing appointment stays in the inbox for your team.
+
+**Bring your own [ZeroSettle account](https://portal.zerosettle.io/imessage?start=1&utm_source=bot_templates&utm_medium=referral&utm_campaign=imessage_bots&utm_content=booking) with an active iMessage number.** Your copy runs in your own Vercel project. No API key, signing secret or shared number is included. This Node.js starter has no third-party runtime dependencies. The root page displays setup instructions. Live replies require both ZeroSettle credentials.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot&project-name=imessage-booking-bot&repository-name=imessage-booking-bot&env=ZEROSETTLE_API_KEY%2CBUSINESS_NAME%2CBOOKING_URL&envDescription=Use+your+ZeroSettle+API+key+and+business+details.+After+deployment%2C+register+%2Fapi%2Fwebhook+and+add+ZEROSETTLE_WEBHOOK_SECRET.&envLink=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot%23setup&demo-title=iMessage+booking+bot+with+ZeroSettle&demo-description=Share+your+scheduling+link.+Bring+your+own+ZeroSettle+account+and+iMessage+number.) [All iMessage bot templates](https://github.com/zerosettle/docs/tree/imessage-bots)
+
+## Example conversation
+
+> **Customer** Do you have any slots on Friday?<br>
+> **Bot** Field Studio — Pick a time here and finish booking on the calendar. https://example.com/book
+
+> **Customer** Can I book a consultation?<br>
+> **Bot** Field Studio — Pick a time here and finish booking on the calendar. https://example.com/book
+
+> **Customer** Help<br>
+> **Bot** Field Studio — Looking for a time? Text BOOK for the current calendar.
+
+The examples use fictional data. “Please move my booking to Monday.” stays in the inbox without an automated answer.
+
+## Setup
+
+1. [Create a ZeroSettle account](https://portal.zerosettle.io/imessage?start=1&utm_source=bot_templates&utm_medium=referral&utm_campaign=imessage_bots&utm_content=booking) or open [Messaging](https://portal.zerosettle.io/imessage). Activate your number. Under **Settings → API key**, copy or create a key. Use a test number you control while developing. Keep the existing handler if another integration already owns this line. Saving a webhook replaces that destination and changes the secret.
+2. Click **Deploy with Vercel**. In your own Vercel project, set `ZEROSETTLE_API_KEY` and the business settings before activation. Your public production URL must accept HTTPS requests without a visitor login. The setup page never displays your settings or credentials.
+3. In **Messaging → Who answers**, choose **You answer** and confirm. Under [Webhook](https://portal.zerosettle.io/imessage#webhook), save your production URL with `/api/webhook` appended. Copy the signing secret shown once. Store it as `ZEROSETTLE_WEBHOOK_SECRET` under **Vercel → Settings → Environment Variables → Production** and redeploy. The webhook returns 503 until both ZeroSettle values are present. Only signed inbound requests can trigger replies.
+4. Use the webhook test if available. A signed test gets a 200 response without a reply. From a separate phone you control, text **Do you have any slots on Friday?** to the business number. Check for one reply, then check delivery in Messaging. No test here sends a real message on its own.
+
+### Business settings
+
+| Variable | Value |
+| --- | --- |
+| `BUSINESS_NAME` | Your business name, shown at the start of each reply. |
+| `BOOKING_URL` | Public HTTPS scheduling page for your business. |
+
+### Vercel
+
+Use [Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot&project-name=imessage-booking-bot&repository-name=imessage-booking-bot&env=ZEROSETTLE_API_KEY%2CBUSINESS_NAME%2CBOOKING_URL&envDescription=Use+your+ZeroSettle+API+key+and+business+details.+After+deployment%2C+register+%2Fapi%2Fwebhook+and+add+ZEROSETTLE_WEBHOOK_SECRET.&envLink=https%3A%2F%2Fgithub.com%2Fzerosettle%2Fdocs%2Ftree%2Fimessage-bots%2Fimessage-booking-bot%23setup&demo-title=iMessage+booking+bot+with+ZeroSettle&demo-description=Share+your+scheduling+link.+Bring+your+own+ZeroSettle+account+and+iMessage+number.) and fill the prompted variables. If you import manually, set the Root Directory to `imessage-booking-bot` when using the full examples branch. For a standalone copy, use the root of the copy. Choose **Other** and keep the included `vercel.json`. In **Settings → Environment Variables**, add the signing secret for Production after you register the URL. Redeploy to apply it. Use the stable production domain instead of a private preview.
+
+## Create your own version
+
+Edit `answer(text, env)` in [bot.js](./bot.js). Return a short string for a recognized message or `null` to leave it for a person. The wrapper identifies your business in every reply. Keep your secrets in Vercel and keep signature verification enabled. After redeploying, try the examples above with a number you control.
+
+## Delivery and privacy
+
+- Only signed 1:1 inbound iMessage text is considered. SMS, group chats, attachments, opt-outs, test events and the bot’s own sends are ignored. Outbound transport can follow your ZeroSettle line’s SMS fallback settings. Reply only where you have consent.
+- [api/webhook.js](./api/webhook.js) verifies the raw bytes and rejects signatures outside a five-minute window. It replies to the signed sender on the originating line. It uses one ZeroSettle `Idempotency-Key` per event and message ID across retries for 24 hours. No database is required.
+- A slow send stops waiting after 7.5 seconds. A 503 requests redelivery with the same key. A declined or uncertain send can require manual review in Messaging. Check the status and conversation before resending. For higher volumes or slow business logic, enqueue verified events in a durable queue before acknowledging them.
+- The starter stores no messages and logs no request bodies. Check your provider’s log retention, line settings and team access before production use. Don’t publish real secrets or customer details in a fork.
+
+[ZeroSettle iMessage API](https://zerosettle.io/imessage-api/) · [Webhook guide](https://portal.zerosettle.io/docs/webhooks-step-by-step) · [Send and retry behavior](https://portal.zerosettle.io/docs/send-a-message)
