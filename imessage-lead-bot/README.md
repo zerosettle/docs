@@ -8,7 +8,7 @@ Ask how many people need access. Send smaller teams to self-service and larger t
 
 ## Try the demo
 
-Open the deployment in your browser. Choose a prompt or type a message. Edit the sample settings to update the replies, then choose **Reset demo** to start again. All previews use the same reply function as the webhook. The demo sends no messages and keeps edits in memory only. To preview locally with Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` from this folder and open http://127.0.0.1:8000/.
+[Open the interactive iMessage demo](https://zerosettle-imessage-lead-bot.vercel.app/) in your browser. Choose a prompt or type a message. Edit the sample settings to update the replies, then choose **Reset demo** to start again. All previews use the same reply function as the webhook. The demo sends no messages and keeps edits in memory only. To preview locally with Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory public` from this folder and open http://127.0.0.1:8000/.
 
 ## Example conversation
 
